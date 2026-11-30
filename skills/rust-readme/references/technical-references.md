@@ -27,8 +27,8 @@ may have changed.
   workspace root; an ordinary package README path is package-relative.
 - [Cargo features](https://doc.rust-lang.org/cargo/reference/features.html)
   explains declared and default features, implicit optional-dependency features,
-  `dep:` suppression, and dependency-feature forwarding. Use the package's actual
-  feature graph to document its complete inventory, defaults, and bundle members.
+  `dep:` suppression, and dependency-feature forwarding. Use the full feature
+  graph to verify default activation and bundle behavior for user-facing features.
 - [Cargo manifest: publication](https://doc.rust-lang.org/cargo/reference/manifest.html#the-publish-field)
   describes publication permissions, which do not prove that a package has
   actually been published. Verify the real crates.io page separately.

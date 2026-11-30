@@ -4,8 +4,8 @@ description: >
   Create, revise, or audit concise Rust READMEs with idiomatic usage examples for
   single-package repositories, workspace roots, and member crates. Use for README
   structure, crate selection, requirements and compatibility, contextual usage
-  examples, complete Cargo feature tables, publication-aware links, and verified
-  scope-appropriate badges, including relevant project-specific badges.
+  examples, user-facing Cargo feature tables, publication-aware links, and
+  verified scope-appropriate badges, including relevant project-specific badges.
   Omit license sections and prose, installation instructions,
   contribution sections or links, and mdBook chapter links or duplicated book
   navigation.
@@ -213,9 +213,8 @@ Do not create empty headings to satisfy a template.
 6. **Crates** for a multi-package workspace whose members need explanation:
    a two-column `Crate` / `Purpose` table with each crate name linked to its
    owning README or source directory.
-7. **Features** for a package with Cargo features: a complete table of exposed
-   features other than `default`, with default activation and purpose in the
-   README that owns that package.
+7. **Features** for a package with user-facing Cargo features. List each feature
+   in the owning README with its purpose and a checkbox for default activation.
 8. **Example** when a short API, CLI, configuration, or protocol example
    communicates the project's value with its context and expected result.
    Use `Commands` or `Configuration` when that heading better describes the
@@ -299,35 +298,34 @@ distinction between declared support and a selected toolchain.
 
 ## Cargo feature documentation
 
-For each single-package or workspace-member README, add a `Features` section
-when the package exposes Cargo features other than `default`. List every such
-feature in a compact `Feature` / `Default` / `Purpose` table, using exact Cargo
-names. Omit a separate `default` row; the `Default` column documents default
-activation. Include individual integrations, aggregate features such as `full`,
-and internal or experimental flags. Label restricted audiences or stability
-expectations from repository evidence. An overview of selected features or a
-bundle name alone is insufficient.
+Add a `Features` section to the owning package README when the package offers
+user-facing Cargo features. List every user-facing feature in a compact
+`Feature` / `Default` / `Purpose` table using exact Cargo names. Include
+individual integrations, aggregate features such as `full`, and experimental
+features intended for users. Label stability expectations from repository
+evidence. Omit `default` and internal-only features, including flags reserved for
+implementation, tests, or repository tooling. Use manifest comments, maintained
+documentation, and feature-gated code to determine intended use.
 
 Build the inventory from the package's `[features]` table and any implicit
 features exposed by optional dependencies. Honor `dep:` suppression of implicit
-features; dependency activations and forwarded dependency features belong in
-the owning feature's explanation, not as invented package feature names. Verify
-each purpose against feature-gated code or maintained documentation. Explain
-which features each aggregate enables, using its actual membership rather than
-assuming `full` means every feature.
+features. Describe dependency activations and forwarded dependency features in
+the owning feature's explanation when they matter to users. Verify each purpose
+against feature-gated code or maintained documentation. Use the actual feature
+graph to describe which user-facing features each aggregate enables.
 
-Mark each row according to activation through the package's default feature
-graph, including indirect activation. Add a short default-set note only when it
-clarifies the configuration. When no features are enabled by default, say so in
-the section. Keep descriptions short and include prerequisites, platform limits,
-or conflicts when evidenced. This table is the crate's feature reference; setup
-commands and dependency snippets remain outside the README layout.
+Use `☑` in the `Default` column when a feature is enabled by default and `☐`
+otherwise. Check the full default feature graph, including paths through internal
+features. Add a short default-set note only when it clarifies the configuration.
+When every checkbox is empty, state that none of the listed features are enabled
+by default. Keep descriptions short and include prerequisites, platform limits,
+or conflicts when evidenced.
 
 A virtual workspace root routes readers to member READMEs through the crate
 table. Keep each member's feature inventory in its owning README. If the root
-README also serves a root package, include that package's complete feature table
-and identify its scope. Omit the section for a package with no exposed features
-other than `default`.
+README also serves a root package, include that package's user-facing feature
+table and identify its scope. Omit the section when the package has no user-facing
+features.
 
 ## Keep documentation single-sourced
 
@@ -347,7 +345,7 @@ other than `default`.
 - Give shared behavior one documentation owner, such as an API reference or
   canonical crate README. Member READMEs retain integration-specific guidance
   and link that owner instead of repeating a shared policy. Preserve each
-  package's complete Cargo feature table and adoption-relevant constraints.
+  package's user-facing Cargo feature table and adoption-relevant constraints.
   Report missing reference material as follow-up work when creating it would
   exceed the requested documentation scope.
 - Omit README license sections and prose, including standalone license-file
@@ -372,8 +370,8 @@ other than `default`.
   Preserve verified, distinct API/source/support routes and report any requested
   onboarding gap in the handoff, not as permanent missing-feature prose.
 - Avoid manual release versions, benchmark dumps, contributor commands, and
-  manifest dumps. Retain the complete Cargo feature table. Keep other constraints
-  concise and verified when they materially change a reader's choice or safe use.
+  manifest dumps. Retain the user-facing Cargo feature table. Keep other
+  constraints concise and verified when they affect a reader's choice or safe use.
 
 ## Workflow and validation
 
@@ -391,8 +389,8 @@ other than `default`.
    Confirm the root has one verified primary-package registry badge or no
    registry badges, as supported by consumer-route evidence. Check the book's
    intended reader audience and report uncovered direct-consumer routes.
-   Compare each feature table with the package's complete Cargo feature inventory;
-   check default activation, aggregate membership, and descriptions against source.
+   Compare each feature table with the package's user-facing features. Check that
+   its checkboxes, aggregate membership, and descriptions agree with source.
    Verify facade routes, requirements, and compatibility claims. Check example
    context, expected results, complete-source links, and shared-behavior links.
    Review each retained Rust example against the idiomatic-Rust requirement and

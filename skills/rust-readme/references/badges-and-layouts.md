@@ -90,7 +90,7 @@ ONLY-DISTINCTIVE-VERIFIED-CAPABILITIES-OR-CONSTRAINTS
 
 ## Features
 
-COMPLETE-FEATURE-TABLE-USING-THE-FEATURE-REFERENCE-LAYOUT-BELOW
+USER-FACING-FEATURE-TABLE-USING-THE-LAYOUT-BELOW
 
 ## Example
 
@@ -173,7 +173,7 @@ Requires Rust VERIFIED-MSRV or newer.
 
 ## Features
 
-COMPLETE-FEATURE-TABLE-USING-THE-FEATURE-REFERENCE-LAYOUT-BELOW
+USER-FACING-FEATURE-TABLE-USING-THE-LAYOUT-BELOW
 
 ## Example
 
@@ -206,8 +206,8 @@ OPTIONAL-DEFAULT-FEATURE-SET-NOTE
 
 | Feature | Default | Purpose |
 | --- | --- | --- |
-| `FEATURE-A` | YES-OR-NO | VERIFIED-CAPABILITY-AND-RELEVANT-CONSTRAINTS. |
-| `FEATURE-B` | YES-OR-NO | VERIFIED-CAPABILITY-OR-EXACT-BUNDLE-MEMBERS. |
+| `FEATURE-A` | ☑ | VERIFIED-CAPABILITY-AND-RELEVANT-CONSTRAINTS. |
+| `FEATURE-B` | ☐ | VERIFIED-CAPABILITY-OR-USER-FACING-BUNDLE-RESULT. |
 ```
 
 ## Example forms
@@ -245,13 +245,13 @@ They describe expected behavior, not permission to create external services.
 | Repository name or `default-members` points to a package, but consumer evidence establishes no primary | Zero root registry badges; keep valid shared/additional badges and the crate map. |
 | Clear primary package has no verified publication | Omit its root registry badge; do not substitute a published underlying member. |
 | Workspace root needs a crate map, with or without a primary package | Use `Crate` and `Purpose` columns. Link each crate name to its existing README or source directory; omit a redundant `Source` or `README` column. |
-| Package has `fmt`, `full`, `full-fluent`, and individual integration features | List every feature, including each integration, with its purpose and default activation; describe the exact aggregate members. |
-| Package declares `default = ["fmt"]` | Mark `fmt` as `Yes` in the `Default` column and omit a separate `default` row; add a default-set note only when useful. |
-| Package exposes an internal or experimental feature | Include its row and label its intended use from repository evidence. |
-| Optional dependencies expose implicit features; others use `dep:` | Include actual implicit features; explain suppressed dependency activations under their owning features. |
-| Default features enable other features indirectly | Mark every feature enabled through the default graph; add a default-set note when it clarifies the configuration. |
-| Package exposes no Cargo features | Omit Features; keep the remaining README layout concise. |
-| Virtual workspace with feature-rich members | Keep complete feature tables in the member READMEs linked from the root crate table. |
+| Package has `fmt`, `full`, `full-fluent`, and individual user-facing integrations | List each feature and its purpose. Describe which user-facing features each aggregate enables. |
+| Package declares `default = ["fmt"]` and offers an opt-in `serde` feature | Use `☑` for `fmt` and `☐` for `serde` in the `Default` column. Omit a separate `default` row. |
+| Package exposes an internal helper and a user-facing experimental feature | Omit the helper. Include the experimental feature and describe its stability expectations. |
+| Optional dependencies expose implicit features and others use `dep:` | Include user-facing implicit features. Explain relevant dependency activations under their owning features. |
+| An internal feature enables `fmt` through the default graph | Use `☑` for `fmt` and omit the internal feature's row. |
+| Package offers only internal features | Omit the Features section. |
+| Virtual workspace with feature-rich members | Keep user-facing feature tables in the member READMEs linked from the root crate table. |
 | Member `alpha`; workspace-wide CI/coverage and Book | Use `alpha`'s own crates.io badge; keep shared status and Book badges at the workspace root. Other relevant badges must have verified member scope. |
 | Member `alpha`; verified Codecov component filters only `alpha` | `Codecov: alpha` component badge, then only `alpha` on crates.io. |
 | Member `alpha`; component exists but filters or uploaded coverage are unverified | No member Codecov badge until its scope and rendered result are verified. |
@@ -269,7 +269,7 @@ They describe expected behavior, not permission to create external services.
 | Runtime, derive, or integration package normally consumed through a facade | Explain direct consumers and link the recommended facade and required feature in the opening paragraph. |
 | Declared minimum Rust version differs from a development or CI pin | State the manifest-backed minimum; label the toolchain's separate role only when relevant to consumers. Include evidenced framework or platform constraints affecting adoption. |
 | CLI, configuration, or protocol package | Use its natural example format, with required file or working-directory context and the expected output or effect. |
-| Shared policy repeated across members or detailed edge cases accumulating in an overview | Keep concise adoption-relevant guidance and complete feature tables; link the existing documentation owner for detailed semantics. |
+| Shared policy repeated across members or detailed edge cases accumulating in an overview | Keep concise adoption-relevant guidance and user-facing feature tables. Link the existing documentation owner for detailed semantics. |
 | Prose only explains links, file layout, resource loading, or where snippets are repeated/tested | Remove it; retain actual feature/runtime/input requirements and expected results. |
 | Concise API/source link identifies accepted grammar, detailed semantics, or a complete example | Keep the useful route and its domain-specific context; do not treat it as navigation filler merely because it names a link. |
 | Repository instructions require a root/member example to stay aligned | Preserve the aligned snippet while omitting duplicate/test-location narration from README prose; report the harness in validation evidence. |
@@ -282,8 +282,8 @@ contribution sections or links, contributor setup or invitations, installation
 commands or dependency snippets, mdBook chapter links, repeated book landing
 links, inaccurate or irrelevant badges, registry badge piles at workspace roots,
 navigation/testing filler, and unused template placeholders.
-Check feature tables for complete names, accurate defaults, and exact aggregate
-membership against package evidence.
+Check feature tables for exact names, complete user-facing coverage, and checkbox
+states and aggregate descriptions that match the feature graph.
 Check requirements and facade routes against manifests and source. Verify each
 example's context, expected result, and complete-source link when it is an excerpt.
 Confirm any optional usage example is idiomatic for the actual public API,
