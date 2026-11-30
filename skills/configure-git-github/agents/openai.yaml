@@ -1,0 +1,4 @@
+interface:
+  display_name: "Git and GitHub Configuration"
+  short_description: "Choose and verify repository settings for Git and GitHub"
+  default_prompt: "Use $configure-git-github to audit this repository’s merge policy, default branch protection, Git attributes, and use of Git LFS, and recommend settings that fit its workflow."

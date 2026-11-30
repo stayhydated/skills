@@ -225,9 +225,10 @@ silently. See the
 
 `cargo install` now uses the lockfile packaged in the `.crate` by default, and
 `--locked` is a no-op there. Cargo also uses a new intermediate build-directory
-layout. Locate artifacts with
-[Cargo's JSON messages](https://doc.rust-lang.org/cargo/reference/external-tools.html#json-messages)
-or `CARGO_BIN_EXE_<name>` rather than hard-coded `target/<profile>/deps` paths.
+layout. Read build artifact paths from
+[Cargo's JSON messages](https://doc.rust-lang.org/cargo/reference/external-tools.html#json-messages).
+For a CLI integration test, use `CARGO_BIN_EXE_<name>` to locate the package
+executable under test.
 
 ## Range APIs
 

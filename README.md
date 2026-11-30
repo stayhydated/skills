@@ -11,6 +11,7 @@ guidance. Choose the skill that matches the task below.
 
 | Skill | Use it for |
 | --- | --- |
+| [`configure-git-github`][configure-git-github] | GitHub merge policies and branch protection, Git attributes and LFS tracking, and clone-local settings. |
 | [`manage-workspace-agents-md`][manage-workspace-agents-md] | Explicitly requested creation, revision, or audit of repository `AGENTS.md` guidance. |
 | [`mdbook-internals`][mdbook-internals] | Maintainer-facing architecture, operations, and design documentation in mdBook. |
 | [`mdbook-user-docs`][mdbook-user-docs] | User-facing tutorials, guides, concepts, references, and troubleshooting in mdBook. |
@@ -30,6 +31,7 @@ repository constraints.
 [ci]: https://github.com/stayhydated/skills/actions/workflows/ci.yml
 [codecov-badge]: https://codecov.io/github/stayhydated/skills/graph/badge.svg?token=34CV04UOU1
 [codecov]: https://codecov.io/github/stayhydated/skills
+[configure-git-github]: skills/configure-git-github/SKILL.md
 [manage-workspace-agents-md]: skills/manage-workspace-agents-md/SKILL.md
 [mdbook-internals]: skills/mdbook-internals/SKILL.md
 [mdbook-user-docs]: skills/mdbook-user-docs/SKILL.md

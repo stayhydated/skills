@@ -36,7 +36,13 @@ Prefer normal assertions for:
 
 ## Workflow
 
-Follow the repository's existing commands when present. Common `insta` workflows include running the targeted tests, then reviewing changed snapshots with `cargo insta review`, or using `cargo insta test` / `cargo insta test --review` when the repository uses `cargo-insta`.
+Follow the repository's existing commands. Use `cargo insta test` or
+`cargo insta test --review` to collect or review pending changes when the
+repository uses `cargo-insta`. By default, those commands force snapshot
+assertions to pass so more differences can be collected in one run. The CLI can
+still report pending snapshots separately. To make a mismatch fail the test,
+use `cargo test` or
+`cargo insta test --no-force-pass`. [Cargo Insta CLI](https://insta.rs/docs/cli/#test)
 
 When a snapshot changes, the handoff should say whether the snapshot diff was reviewed. Use wording such as:
 

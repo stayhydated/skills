@@ -165,7 +165,7 @@ than inventing a file. Do not repeat badge images inside the table.
 ```markdown
 # MEMBER-PACKAGE
 
-[![crates.io: MEMBER-PACKAGE][crate-badge]][crate]
+[![crates.io: MEMBER-PACKAGE][member-badge]][member-crate]
 
 MEMBER-PACKAGE provides MEMBER-CAPABILITY for INTENDED-DIRECT-CONSUMERS within [PROJECT][project].
 
@@ -182,6 +182,14 @@ REQUIRED-FILE-PACKAGE-OR-RUNTIME-CONTEXT
 ONE-SHORT-MEMBER-SPECIFIC-USAGE-EXAMPLE
 
 EXPECTED-RESULT-OR-EFFECT
+```
+
+For a verified published member, set the visible image label and destination
+to that member:
+
+```markdown
+[member-badge]: https://img.shields.io/crates/v/MEMBER-PACKAGE.svg?label=MEMBER-PACKAGE
+[member-crate]: https://crates.io/crates/MEMBER-PACKAGE
 ```
 
 When applications normally consume this member through a facade, name and link

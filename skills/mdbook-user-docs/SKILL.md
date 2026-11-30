@@ -45,6 +45,7 @@ outside that scope. A prior review is not standing permission to edit.
 ### 1. Locate the correct book and protect existing work
 
 - Find the `book.toml` for the requested documentation. In a multi-package workspace, use the canonical workspace user book for public member documentation and confirm that its navigation accounts for the relevant member. If the repository contains multiple books, distinguish separate products or audiences from redundant member books; do not edit every book by default.
+- Use the repository's configured mdBook version when specified. Otherwise, use the latest stable mdBook, currently 0.5.4. Verify the CLI version with `mdbook --version` when running it directly. [mdBook releases](https://github.com/rust-lang/mdBook/releases/latest)
 - Read `[book].src` from `book.toml` and resolve it relative to the book root. Use `<book-src>/SUMMARY.md`; do not assume the source directory is `src/`.
 - Read the target chapter, adjacent chapters, `SUMMARY.md`, and relevant repository or directory-level instructions.
 - Inspect the current working tree or diff when available. Preserve unrelated edits and avoid broad formatting changes outside the requested scope.
@@ -112,7 +113,7 @@ State the user impact first, then include only the mechanism needed to explain t
 - Inspect `book.toml`, repository build wrappers, and dependency or CI configuration before using preprocessors or version-sensitive syntax.
 - The built-in `links` and `index` preprocessors run by default unless `[build].use-default-preprocessors = false`. Confirm that `links` is active before using `{{#include ...}}`.
 - Resolve include paths relative to the chapter that contains the include. Prefer named anchors over line ranges and keep each included region focused.
-- Do not add Mermaid, admonitions, math, link-checking syntax, raw HTML, or another build dependency unless the project already supports it or the user requested the configuration change.
+- Use [native admonitions](references/writing-toolkit.md#portable-callouts) when the book's renderer supports them. Use Mermaid, math, link-checking syntax, raw HTML, or an additional build dependency only when the project supports it or the user requests the configuration change.
 - Use a diagram only when it explains branching, interaction, state, or relationships more clearly than prose. Add a textual conclusion, and give images meaningful alt text.
 - Preserve the valid structure of `SUMMARY.md`. Use relative `.md` links for chapters when practical, one level-one heading per chapter unless the book deliberately differs, and no skipped heading levels.
 - When adding, moving, or renaming a chapter, update `SUMMARY.md` and affected inbound links intentionally. Avoid URL-changing renames unless they are required.

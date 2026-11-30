@@ -284,7 +284,7 @@ in `../SKILL.md`:
 [dependencies]
 proc-macro2 = "1"
 quote = "1"
-syn = { version = "2", features = ["full"] }
+syn = { version = "3", features = ["full"] }
 ```
 
 ```rust

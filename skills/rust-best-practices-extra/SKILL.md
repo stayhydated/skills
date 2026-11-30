@@ -17,7 +17,7 @@ unavailable, apply these additions and report that the core was not loaded;
 do not silently install or substitute another same-named skill.
 
 This stable companion was validated with
-[BeautifulRust revision `2b2d53a`](https://github.com/morganlinton/BeautifulRust/tree/2b2d53a66f6f36ab4b8d6a93070183d91e77fad4/skills/rust-best-practices).
+[BeautifulRust revision `b9718436`](https://github.com/morganlinton/BeautifulRust/tree/b9718436d77ee7bcf17cdcb6aa27628feb95d97a/skills/rust-best-practices).
 When updating the core, review its changed guidance against these overrides.
 
 User instructions and repository requirements govern the work. Within those
@@ -52,9 +52,9 @@ specifies another target. Respect toolchain files, MSRV, features, targets,
   change lint policy, or add tests for every reversible edit solely to satisfy
   the core's checklists. Report executed checks and remaining evidence gaps.
 - **Domain constraints:** preserve framework-required thread affinity, ownership,
-  and public type contracts. `Send`/`Sync`, pointer hiding, and plain-integer API
-  preferences are design guidance, not reasons to weaken an invariant or replace
-  a necessary single-threaded type.
+  and public type contracts. Follow the core's framework-specific guidance,
+  including Bevy's prelude and by-value system parameters. Apply `Send`/`Sync`,
+  pointer hiding, and plain-integer API preferences where the domain permits.
 - **Release policy:** use `pre-1-0-forward-only` when applicable and available;
   an authorized incompatible pre-1.0 change need not gain deprecation shims solely
   to satisfy the core's general evolution advice. Respect consumers and release

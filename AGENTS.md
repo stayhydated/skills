@@ -46,6 +46,11 @@ Start here:
 
 ### Skill Bundles
 
+- `skills/configure-git-github/`
+  Role: GitHub merge and branch policy, Git attributes, Git LFS, and client configuration.
+  Sync: keep `SKILL.md`, the configuration references, and `agents/openai.yaml`
+  aligned when recommendations or supported configuration tasks change.
+
 - `skills/mdbook-internals/`
   Role: maintainer-facing mdBook architecture, component, flow, operations, and
   design-decision documentation guidance.

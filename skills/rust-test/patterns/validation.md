@@ -40,7 +40,7 @@ Use only when evidenced or directly runnable in the repository:
 - `cargo test -p <crate>` for one crate.
 - `cargo test --doc -p <crate>` for doctests.
 - `cargo test -p <crate> -- --test-threads=1` only when serial runtime execution is required by repository policy or the test contract.
-- `cargo insta test` and `cargo insta review` when `cargo-insta` is part of the workflow.
+- `cargo insta test --no-force-pass` when the check must fail on a snapshot mismatch. Use the [Insta workflow](insta-snapshots.md#workflow) to collect and review changes.
 - `cargo nextest run ...` when the repository uses nextest for normal unit/integration test execution.
 - `cargo bench --bench <bench_name>` for an existing benchmark target.
 - `cargo bench --bench <bench_name> --no-run` when benchmark compilation is the only practical validation.

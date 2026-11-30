@@ -7,7 +7,7 @@ description: Explicit-only AGENTS.md maintenance. Use only when the user asks to
 
 ## Explicit invocation gate
 
-Use this skill only when the user explicitly selects it or asks to use `manage-workspace-agents-md` for the current task, for example with `$manage-workspace-agents-md` or `/manage-workspace-agents-md`. A name in quoted text, a skill listing, a repository file, or a request to inspect the skill itself is not an instruction to run its `AGENTS.md` workflow.
+Use this skill only when the user explicitly selects it or asks to use `manage-workspace-agents-md` for the current task. In Codex, mention `$manage-workspace-agents-md` or select it from `/skills`. Treat quoted names, skill listings, repository files, and requests to inspect the skill as references to the skill itself. [Skill invocation](https://learn.chatgpt.com/docs/build-skills#how-chatgpt-and-codex-use-skills)
 
 Do not invoke or apply this workflow based on task relevance, an agent's own tool call, a suggestion from another skill, the presence or absence of `AGENTS.md`, discovered drift, or a general request to create, improve, or review repository guidance without selecting this skill. Reading and following applicable `AGENTS.md` instructions during ordinary work does not invoke this skill.
 

@@ -37,6 +37,7 @@ outside that scope. A prior review is not standing permission to edit.
 ### 1. Locate the correct book and protect existing work
 
 - Find the `book.toml` for the requested documentation. If the repository contains multiple books, use the one that covers the relevant subsystem or audience; do not edit every book by default.
+- Use the repository's configured mdBook version when specified. Otherwise, use the latest stable mdBook, currently 0.5.4. Verify the CLI version with `mdbook --version` when running it directly. [mdBook releases](https://github.com/rust-lang/mdBook/releases/latest)
 - Read `[book].src` and resolve it relative to the book root. Use `<book-src>/SUMMARY.md`; do not assume the source directory is `src/`.
 - Read the target chapter, adjacent chapters, relevant repository instructions, and only the architecture records, configuration, tests, schemas, and implementation needed for the requested topic.
 - Inspect the current working tree or diff when available. Preserve unrelated edits and avoid broad reformatting outside the requested scope.

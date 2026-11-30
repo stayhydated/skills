@@ -531,6 +531,10 @@ pipelines, emitted/remapped artifacts, and separate execution alongside nextest.
 
 ## Compiler and expectation-file compatibility
 
+If a valid `Iterator` implementation is rejected on Rust 1.100.0, rerun with
+Rust 1.100.1 before changing source or diagnostics expectations. The patch
+fixes that trait inference regression. [Rust 1.100.1 release notes](https://blog.rust-lang.org/2026/11/27/Rust-1.100.1/)
+
 Rust 1.100 can change compile-pass/UI outcomes and rendered expectations without
 a behavioral source change. Review the relevant new surfaces:
 

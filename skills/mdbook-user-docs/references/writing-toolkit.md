@@ -121,7 +121,17 @@ Text after the diagram should state the consequence, for example: "The command c
 
 ## Portable callouts
 
-Unless the book configures a dedicated admonition preprocessor, use ordinary Markdown blockquotes:
+The default HTML renderer in mdBook 0.5 enables native admonitions. Check the
+book's version, renderer, and `output.html.admonitions` setting. Use the book's
+configured syntax if a preprocessor supplies its callouts. [mdBook admonitions](https://rust-lang.github.io/mdBook/format/markdown.html#admonitions)
+
+```markdown
+> [!NOTE]
+> This setting affects new jobs only.
+```
+
+When the target renderer lacks admonition support, use ordinary Markdown
+blockquotes:
 
 ```markdown
 > **Note:** This setting affects new jobs only.
