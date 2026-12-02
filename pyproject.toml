@@ -13,7 +13,4 @@ version = "0.0.0"
 package = false
 
 [dependency-groups]
-dev = [
-    "ruff>=0.17.6",
-    "ty>=1.0.0",
-]
+dev = [ "ruff>=0.17.6", "ty>=1.0.0" ]
