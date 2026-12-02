@@ -11,3 +11,9 @@ version = "0.0.0"
 
 [tool.uv]
 package = false
+
+[dependency-groups]
+dev = [
+    "ruff>=0.17.6",
+    "ty>=1.0.0",
+]
