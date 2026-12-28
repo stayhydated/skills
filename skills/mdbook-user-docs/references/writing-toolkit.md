@@ -38,12 +38,18 @@ Start with a one-paragraph mental model. Then explain boundaries, observable beh
 
 Use stable headings and predictable field tables. Put normative statements close to the syntax or option they govern. Separate defaults, valid values, constraints, and version notes.
 
-Example:
+For a glossary, use [definition lists](https://rust-lang.github.io/mdBook/format/markdown.html#definition-lists) when the renderer supports them. The default mdBook 0.5 HTML renderer gives each term a linkable anchor unless `output.html.definition-lists` is disabled.
+
+For options with comparable fields, use a table.
 
 | Field | Required | Default | Meaning |
 |---|---:|---|---|
 | `endpoint` | Yes | - | Service URL used for requests |
 | `timeout` | No | `30s` | Maximum time allowed per request |
+
+### Migration
+
+Name the affected versions and who needs to act. Show the same task before and after the change, then give a check for the new behavior. Explain rollback limits before any irreversible step.
 
 ### Troubleshooting
 
@@ -99,7 +105,7 @@ Convert a table back to prose when it has one row, mostly empty cells, or paragr
 - Use a left-to-right direction for short processes and top-to-bottom for deeper branching.
 - Keep labels reader-facing. Do not leak class or module names without a user need.
 - Keep edge labels short and meaningful.
-- Explain the key path in text.
+- Explain the key path in text. Keep labels legible at normal width. For large screenshots, check the theme's [built-in image zoom](https://rust-lang.github.io/mdBook/format/markdown.html#zoom-in) before proposing a plugin. The default HTML theme supports it from mdBook 0.5.4.
 - Split a diagram that needs a legend, tiny text, or more than one visual purpose.
 
 Sequence example:
@@ -143,15 +149,26 @@ Reserve warnings for credible harm, data loss, security exposure, or difficult r
 
 ## Source-backed examples
 
-Follow the [mdBook feature rules](../SKILL.md#6-use-mdbook-features-safely) before including maintained examples instead of duplicating them:
+Check the [mdBook feature rules](../SKILL.md#6-use-mdbook-features-safely) first.
+Resolve paths relative to the including file. Prefer a named region delimited
+by matching `ANCHOR: basic` and `ANCHOR_END: basic` comments over line numbers.
+Use `{{#include ../../examples/client.rs:basic}}` for a self-contained excerpt.
+When a Rust excerpt depends on setup elsewhere in the file, use
+[`rustdoc_include`](https://rust-lang.github.io/mdBook/format/mdbook.html#including-a-file-but-initially-hiding-all-except-specified-lines)
+to test the full example while displaying the selected region. Readers can
+expand hidden lines, so review the entire file for publication.
 
 ````markdown
 ```rust
-{{#include ../../examples/client.rs:basic}}
+{{#rustdoc_include ../../examples/client.rs:basic}}
 ```
 ````
 
-For non-Rust examples, use a language tag and follow the [validation workflow](../SKILL.md#8-validate-and-inspect-the-final-diff).
+Check `[rust].edition` in `book.toml` when examples depend on a particular Rust
+edition. Use [`rust,no_run`](https://rust-lang.github.io/mdBook/format/mdbook.html#rust-code-block-attributes)
+for examples that should compile without running. Use `rust,noplayground` to
+keep local tests while hiding the online Run button. Follow the
+[validation workflow](../SKILL.md#8-validate-and-inspect-the-final-diff) for each language.
 
 ## Link and navigation language
 
@@ -161,6 +178,8 @@ Use descriptive links:
 - Weak: `Click [here](retries.md).`
 
 A `SUMMARY.md` label should tell readers what they will learn or do. Prefer "Configure authentication" over "Authentication details" when the chapter is procedural.
+
+When link-checking setup is in scope, [mdbook-linkcheck2](https://github.com/marxin/mdbook-linkcheck2) can run alongside the HTML renderer. Check the deployment path when adding a second renderer. By default the HTML output moves from `book/` to `book/html/`.
 
 ## Structural-density review
 

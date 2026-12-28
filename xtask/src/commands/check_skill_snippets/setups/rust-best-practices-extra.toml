@@ -1,9 +1,9 @@
 # Dependencies used by rust-best-practices-extra Markdown examples.
-rust-version = "1.100"
+rust-version = "1.101"
 
 [dev-dependencies]
 askama = "=0.16.1"
-bon = { features = [ "experimental-overwritable" ], version = "3.10" }
+bon = { features = [ "experimental-overwritable" ], version = "3.11" }
 genco = "0.20"
 proc-macro2 = "1"
 quote = "1"
@@ -11,4 +11,4 @@ statum = "0.9"
 strum = "0.28"
 strum_macros = "0.28"
 syn = { features = [ "full" ], version = "3" }
-trybuild = "=1.0.125"
+trybuild = "=1.0.128"

@@ -107,20 +107,24 @@ Only copy CI commands into a guide when directly runnable in a normal checkout o
 
 ## Nested guidance precedence
 
-Use the most local applicable guidance for files in a subtree while preserving non-conflicting inherited requirements according to the target runtime. Keep root guidance for repository-wide rules. Put local exceptions, generated-output procedures, tool-specific details, and path-specific workflows in nested `AGENTS.md` or local docs.
+Keep repository-wide rules at the root. Preserve non-conflicting inherited requirements when adding local exceptions. Before moving a procedure into a nested guide, establish how agents working on those files will discover it. If they commonly start at the root and the runtime skips descendant guides, keep a concise root pointer stating when to read the local guide. Propose any changes outside the authorized paths separately.
 
 ## Agent platform compatibility
 
-When the user request, repository files, or existing guidance targets a specific agent runtime, check the platform behavior before deciding where `AGENTS.md` instructions belong. Relevant compatibility facts include:
+Keep guidance portable unless the request or repository identifies a target runtime. In that case, check its current documentation and available settings. For each relevant launch directory or changed path, identify the project root, eligible filenames, precedence, merge behavior, and truncation limits. Distinguish predicted discovery from observed loading. Report any unknowns as `Not checked`. Leave runtime configuration and other instruction files unchanged.
 
-- supported instruction filenames;
-- global, repository, nested, and override-file discovery locations;
-- root-vs-subtree precedence;
-- merge, layering, replacement, or nearest-file behavior;
-- size, byte, or truncation limits for loaded guidance;
-- whether root and nested `AGENTS.md` files are actually read by the target runtime.
+### Codex CLI
 
-Do not add platform-specific behavior to generated repository guidance unless the platform is evidenced by the user request, repository files, existing guidance, or inspected platform documentation. If platform behavior matters but was not checked, mark it `Not checked` in the handoff rather than guessing.
+Use [Codex instruction discovery](https://learn.chatgpt.com/docs/agent-configuration/agents-md#how-codex-discovers-guidance) for startup behavior.
+
+1. Account for global guidance in `CODEX_HOME` (default `~/.codex`). A global override takes precedence over the regular guide. Keep personal defaults out of shared repository policy.
+2. Trace project discovery from the detected root through the starting working directory. Without a detected root, check only that directory. Each directory contributes at most one file, in priority order `AGENTS.override.md`, `AGENTS.md`, then configured `project_doc_fallback_filenames`. Empty files are skipped. Flag any same-directory override that masks the requested guide.
+3. Later, more local instructions take precedence on conflicts. A root launch does not automatically include a deeper guide just because the task names a file in that subtree. Trace what would load from each relevant starting directory.
+4. Check cumulative project bytes along each applicable path against `project_doc_max_bytes` (default 32 KiB). A large parent can crowd out child instructions. Moving text from a parent to its child saves no bytes on that same path. Shorten repeated instructions or point to existing supporting documentation.
+
+### Codex review on GitHub
+
+For [GitHub review rules](https://learn.chatgpt.com/docs/third-party/github#customize-what-codex-reviews), trace the root and applicable nested guides for each changed file. Place durable repository-specific review checks in a `## Code Review Rules` section closest to the affected code. State the behavior to flag, why it matters, and any safe exception. Keep mechanical lint and formatting checks in the validation workflow. Editing guidance does not configure reviews or authorize posting to a pull request.
 
 ## High-risk edit surfaces
 
@@ -136,7 +140,7 @@ Do not treat ignored build, cache, dependency, or tool-output paths as high-risk
 
 ## Limited-evidence mode
 
-If repository access is incomplete, produce an evidence-limited draft, patch, audit, or checklist. Clearly separate visible facts, explicit requirements, assumptions, missing evidence, validation performed, and validation not performed. Do not name commands, paths, docs, packages, generated outputs, or tools that were not provided or otherwise evidenced. Preserve stated working agreements while marking unverified factual details. Treat non-`AGENTS.md` agent artifacts as out of scope.
+If repository access is incomplete, keep the selected mode and narrow the conclusions to the available evidence. Separate visible facts and explicit requirements from assumptions and missing evidence. Mark unverified factual details and unchecked areas, especially when the user supplied only the guide. An Alignment report without comparison evidence cannot establish that the guide matches the repository.
 
 ## Placeholder hygiene
 

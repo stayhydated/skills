@@ -1,4 +1,4 @@
 interface:
   display_name: "mdBook Internals"
-  short_description: "Document mdBook architecture and system internals"
-  default_prompt: "Use $mdbook-internals to create, revise, or review maintainer-facing mdBook documentation grounded in implementation, tests, schemas, and authoritative design sources. Keep reviews read-only."
+  short_description: "Write and review mdBook chapters for maintainers"
+  default_prompt: "Use $mdbook-internals to review this architecture chapter against the implementation and tests, reporting proposed corrections without editing files."

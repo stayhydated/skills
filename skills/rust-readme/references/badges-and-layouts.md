@@ -257,6 +257,8 @@ They describe expected behavior, not permission to create external services.
 | Package declares `default = ["fmt"]` and offers an opt-in `serde` feature | Use `☑` for `fmt` and `☐` for `serde` in the `Default` column. Omit a separate `default` row. |
 | Package exposes an internal helper and a user-facing experimental feature | Omit the helper. Include the experimental feature and describe its stability expectations. |
 | Optional dependencies expose implicit features and others use `dep:` | Include user-facing implicit features. Explain relevant dependency activations under their owning features. |
+| `default` enables `std`, which forwards `serde?/std`, and no default enables optional `serde` | Mark `std` ☑ and a public `serde` feature ☐. Explain conditional forwarding only if it affects use. |
+| A docs.rs build enables all features or another workspace member enables an integration | Check the package's own defaults. Name any extra feature required by the example. |
 | An internal feature enables `fmt` through the default graph | Use `☑` for `fmt` and omit the internal feature's row. |
 | Package offers only internal features | Omit the Features section. |
 | Virtual workspace with feature-rich members | Keep user-facing feature tables in the member READMEs linked from the root crate table. |
@@ -269,7 +271,9 @@ They describe expected behavior, not permission to create external services.
 | Useful canonical application book omits a separate direct parser or tooling route | Retain its root badge for the intended application audience and report the direct-consumer documentation gap in the handoff; do not claim complete coverage or write book chapters during a README edit. |
 | Deployed book is non-canonical, internal-only, or inapplicable to the README's readers | Omit its Book badge; do not replace it with invented documentation navigation. |
 | Failing CI or low coverage from a verified service | Keep the real status; do not hide it or create a static passing badge. |
+| Public crate with CI in a private GitHub repository | Omit the inaccessible Actions badge from the public README. |
 | Registry name exists but belongs to another project | No registry badge until ownership/package identity is resolved. |
+| GitHub displays `.github/README.md` while Cargo selects a package-root README | Verify which audience the request covers and edit only the applicable source. |
 | Shared inherited README that describes the wrong member | Report the package/readme mapping issue; do not silently publish a misleading overview or change manifests out of scope. |
 | Existing `CONTRIBUTING.md` or contributor guide | Omit contribution sections, links, and invitations from root and member READMEs, including under Support; leave contributor guides unchanged. |
 | Review-only request on generated READMEs | Report proposed source/template changes; do not regenerate or modify files. |
@@ -283,6 +287,7 @@ They describe expected behavior, not permission to create external services.
 | Repository instructions require a root/member example to stay aligned | Preserve the aligned snippet while omitting duplicate/test-location narration from README prose; report the harness in validation evidence. |
 | Usage example with unnecessary clones or panics for routine failures | Show idiomatic borrowing and fallible control flow using the actual public API; do not invent APIs or expand into production refactors. |
 | Usage example exceeds the package's edition, MSRV, or enabled features | Use a compatible idiom and evidenced feature context; do not raise requirements for README styling. |
+| Package `my-tool` exposes library `engine` and binary `inspect` | Use `my-tool` for the registry badge, `engine` in ordinary imports, and `inspect` for commands. |
 | README Rust fence outside the actual example harness | Review the example and disclose the execution gap; do not claim an unrelated Cargo test command validated it. |
 
 For every case, reject standalone license sections/prose/boilerplate,

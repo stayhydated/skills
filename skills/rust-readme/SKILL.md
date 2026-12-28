@@ -1,21 +1,17 @@
 ---
 name: rust-readme
 description: >
-  Create, revise, or audit concise Rust READMEs with idiomatic usage examples for
-  single-package repositories, workspace roots, and member crates. Use for README
-  structure, crate selection, requirements and compatibility, contextual usage
-  examples, user-facing Cargo feature tables, publication-aware links, and
-  verified scope-appropriate badges, including relevant project-specific badges.
-  Omit license sections and prose, installation instructions,
-  contribution sections or links, and mdBook chapter links or duplicated book
-  navigation.
+  Create, revise, or audit concise Rust READMEs for single packages, workspace
+  roots, and member crates. Use for crate selection, Rust requirements and
+  compatibility, idiomatic usage examples, Cargo feature tables, verified badges,
+  and links that work on GitHub, crates.io, and docs.rs.
 ---
 
 # Rust README
 
-Make the README a concise landing page: what the project does, who it serves,
-which crate to choose, and where its maintained documentation lives. It is not
-an installation guide, a book contents page, or a copy of registry metadata.
+Explain what the project does, who it serves, which crate to choose, and where
+its maintained documentation lives. Omit installation instructions, license
+prose, contribution material, mdBook chapter links, and repeated book navigation.
 
 ## Scope and write boundary
 
@@ -59,13 +55,17 @@ idiomatic use of the package's actual public API for its edition, MSRV, and
 feature set. Prefer existing tested examples, but review their style and behavior
 rather than treating compilation as proof of idiomaticity.
 
+- Use the library target name for Rust imports, accounting for any dependency
+  alias in the example. Check `[lib].name` before mapping package hyphens to
+  underscores. Use the actual binary name for commands and check the target's
+  `required-features` for binaries and examples.
 - Use conventional names, straightforward control flow, and the public API's
   intended ownership model. Avoid unnecessary clones, allocations, wrappers, or
   invented APIs merely to shorten the example.
 - Prefer `?` for fallible usage and handle meaningful `Option`/`Result` cases.
   Use `expect` only for an explained invariant, not to hide normal input or I/O
-  failures. Hidden rustdoc setup is appropriate only when the actual README
-  rendering and test workflow supports it.
+  failures. For a standalone fallible example, show a `main` returning `Result`.
+  GitHub displays rustdoc's hidden `#` lines literally in code fences.
 - Validate Rust examples as runnable or explicitly compile-only through the
   existing harness, including the surrounding code for a labeled excerpt.
   Do not add dependencies, raise the MSRV, or refactor production APIs solely to
@@ -82,14 +82,18 @@ Inspect the smallest relevant set before writing:
 
 1. Repository and directory instructions, current READMEs, generators or
    templates, and the working diff. Edit the source of a generated README and
-   follow its existing regeneration workflow only in Edit mode.
+   follow its existing regeneration workflow only in Edit mode. For a GitHub
+   landing page, check `.github/`, the root, then `docs/` in that order. Confirm
+   which file Cargo selects separately for each published package.
 2. Root and relevant member `Cargo.toml` files: package names, targets,
    descriptions, workspace membership, inherited metadata, `rust-version`, `readme`,
    `repository`, `documentation`, `publish`, `[features]`, and optional dependency
    declarations and framework version requirements. Resolve member globs,
    exclusions, inherited dependencies, and local path members; do not equate the
    directory name with the crate name. Inspect required patches and platform
-   constraints when they affect consumers.
+   constraints when they affect consumers. Cross-check workspace members,
+   targets, inherited fields, and feature definitions with
+   `cargo metadata --format-version 1 --no-deps` when available.
 3. The actual CI workflow and branch, Codecov upload/report configuration,
    `book.toml` and book deployment, relevant published crates.io pages, and any
    additional badge services or metadata sources. Verify destinations and
@@ -97,7 +101,10 @@ Inspect the smallest relevant set before writing:
 4. Public API docs, CLI help, tests, or maintained examples that substantiate
    the description, feature behavior, re-exports and recommended dependency
    routes, compatibility claims, and example inputs and results. Read existing
-   user-support routes before linking them.
+   user-support routes before linking them. For docs.rs links, verify the
+   resolved release, item, target, and features. The latest published API may
+   lag the checkout. Link a maintained source example for unreleased usage and
+   label it accordingly.
 
 Treat Cargo packages as the publication unit even when casually called crates.
 A package may contain both library and binary targets. Count workspace members,
@@ -141,8 +148,9 @@ badge paragraph.
 | Book | A canonical mdBook with a verified deployment that serves the README's intended reader audience. A source-only `book.toml` is insufficient. Facade-level documentation may cover underlying members through their normal application use. | Use the book's landing/root URL on a single-package or workspace-root README, never on a workspace-member README. Never target a chapter, anchor, source directory, or deployment workflow. A static `Book` / `mdBook` badge is navigation, not a claim of complete package coverage or a passing build. |
 | crates.io | A published package belonging to this project, verified by its exact Cargo package name and registry metadata. Publication permission or a manifest version alone is insufficient. | The package's crates.io landing page, with a dynamic version badge rather than a manually maintained version. |
 
-A failing CI run or low coverage does not make a backend unavailable: preserve
-truthful status, never hide it or replace it with a static passing badge.
+Verify badges with the reader's access. GitHub Actions badges for private
+repositories cannot be embedded on public crates.io pages. Preserve truthful
+status even when CI fails or coverage is low.
 Existing verified badges may be retained when a service is temporarily
 unreachable; disclose live-verification limits in the handoff. Do not invent new
 badges when evidence is missing. Do not expose secrets or reuse another
@@ -264,13 +272,19 @@ Apply [workspace badge selection](#workspace-badge-selection); omit the workspac
 map and full project overview. Create a member README only when publication or a
 distinct audience needs it.
 
-Resolve explicit `package.readme` paths relative to the package manifest;
-resolve inherited `readme.workspace = true` through `workspace.package.readme`
-relative to the workspace root. Respect `readme = false` and existing shared or
-generated sources. Flag an unsuitable shared README or manifest mapping rather
-than changing manifests outside the authorized scope. Check image and link
-resolution both on the repository host and in the published package context;
-use verified absolute URLs where relative paths would not resolve correctly.
+### Package README selection
+
+Resolve explicit `package.readme` paths relative to the package manifest.
+With `readme.workspace = true`, resolve `workspace.package.readme` relative to
+the workspace root.
+With no setting, Cargo checks the package root for `README.md`, `README.txt`,
+or `README`. Setting `readme = true` selects `README.md`. Setting `readme = false`
+disables automatic selection.
+
+Respect shared or generated sources. Flag an unsuitable mapping without
+changing manifests outside the authorized scope. Check images and links on
+both the repository host and the published package page. Use verified absolute
+URLs where relative paths would break.
 
 ## Requirements and compatibility
 
@@ -307,16 +321,18 @@ evidence. Omit `default` and internal-only features, including flags reserved fo
 implementation, tests, or repository tooling. Use manifest comments, maintained
 documentation, and feature-gated code to determine intended use.
 
-Build the inventory from the package's `[features]` table and any implicit
-features exposed by optional dependencies. Honor `dep:` suppression of implicit
-features. Describe dependency activations and forwarded dependency features in
-the owning feature's explanation when they matter to users. Verify each purpose
-against feature-gated code or maintained documentation. Use the actual feature
-graph to describe which user-facing features each aggregate enables.
+Build the inventory from `[features]` and implicit features exposed by optional
+dependencies. Use the local dependency key for renamed dependencies. A `dep:x`
+entry suppresses the implicit `x` feature. Keep any explicitly declared public
+`x` feature. Explain forwarding under its owning feature when relevant.
+`x/f` enables optional dependency `x` and its feature `f`, while `x?/f` only
+forwards `f` if something else enables `x`. Verify purposes and bundle contents
+against the graph, gated code, and maintained documentation.
 
 Use `☑` in the `Default` column when a feature is enabled by default and `☐`
-otherwise. Check the full default feature graph, including paths through internal
-features. Add a short default-set note only when it clarifies the configuration.
+otherwise. Follow the package's own `default` feature transitively through
+internal features. Leave `☐` for features enabled only by other workspace
+members, tests, or a custom docs.rs build. Keep notes about defaults brief.
 When every checkbox is empty, state that none of the listed features are enabled
 by default. Keep descriptions short and include prerequisites, platform limits,
 or conflicts when evidenced.
@@ -395,10 +411,11 @@ features.
    context, expected results, complete-source links, and shared-behavior links.
    Review each retained Rust example against the idiomatic-Rust requirement and
    the actual public API, edition, MSRV, and features.
-6. Use existing repository lint/link/example checks. An arbitrary README Rust
-   fence is not automatically a doctest; verify the actual harness before
-   claiming that a Cargo test command checks it. Validate package/readme mapping
-   when publication is affected, without publishing anything.
+6. Use existing repository lint/link/example checks. Verify that the harness
+   actually includes each README fence and distinguish compiled examples from
+   executed ones. When publication is affected, compare Cargo's selected README
+   with `cargo package --list -p PACKAGE` in a clean or isolated copy. This checks
+   archive contents only. Verify rendering separately and never publish.
 7. Review the diff for unrelated changes. Report changed paths, badge choices,
    successful checks, failed attempts, and unverified external destinations
    separately. In Review mode, give findings and proposed fixes, not edits.

@@ -59,7 +59,7 @@
 
 - [ ] Each table has one clear comparison dimension and concise cells.
 - [ ] Each code snippet establishes one primary contract, invariant, schema, or extension pattern.
-- [ ] Source includes use stable anchors when available.
+- [ ] Source includes render the expected anchored regions. Hidden lines and copied assets are suitable for the book's audience.
 - [ ] Each diagram answers one engineering question and stays at one abstraction level.
 - [ ] Diagram edges, asynchronous boundaries, persistence, and external systems are labeled where material.
 - [ ] Mermaid or other extended syntax is supported by the book configuration, build tooling, dependencies, and renderer version.
@@ -68,9 +68,9 @@
 ## mdBook and validation
 
 - [ ] `<book-src>/SUMMARY.md` places the chapter in the expected subsystem or concern, where `<book-src>` comes from `[book].src`.
-- [ ] Relative `.md` links resolve.
+- [ ] Relative `.md` links and published heading fragments resolve in the rendered book.
 - [ ] Heading hierarchy is valid and filenames remain stable where practical.
-- [ ] The book builds successfully.
+- [ ] The book builds successfully and warnings about missing optional preprocessors have been investigated.
 - [ ] Repository link, spelling, style, schema, and Markdown checks pass when available.
 - [ ] Testable Rust examples pass `mdbook test` when applicable.
 - [ ] Non-Rust examples and schemas are checked with project-native tooling.

@@ -35,7 +35,7 @@ Use rustdoc `compile_fail` when a short, focused invalid example belongs in publ
 
 When the repository uses `trybuild`:
 
-- Use `TestCases::new().pass(...)` for fixtures that should compile.
+- Use `TestCases::new().pass(...)` for valid fixtures. [Trybuild also executes `main`](https://docs.rs/trybuild/latest/trybuild/), so keep it hermetic and free of panics.
 - Use `TestCases::new().compile_fail(...)` for fixtures that should fail to compile.
 - Put fixtures in the repository's established location, commonly `tests/ui`, `tests/compile-fail`, or a crate-specific equivalent.
 - If a `.stderr` expectation is missing, trybuild writes the observed output under `wip/` and fails the test for review.
@@ -44,11 +44,11 @@ When the repository uses `trybuild`:
 - Always review `git diff` for changed `.stderr` files and disclose reviewed paths in the handoff.
 - Keep fixtures independent of rustc wording that is likely to churn unless the wording itself is the public diagnostic contract.
 
-## Rust 1.100-sensitive compiler contracts
+## Rust 1.101-sensitive compiler contracts
 
-Use the [baseline compiler and expectation compatibility notes](rust-1-100-testing-baseline.md#compiler-and-expectation-file-compatibility)
+Use the [baseline compiler and expectation compatibility notes](rust-1-101-testing-baseline.md#compiler-and-expectation-file-compatibility)
 for release-specific acceptance, lints, escaping, and carried-forward compiler
-contracts. Apply [doctest compatibility rules](doctests-and-examples.md#rust-1100-compatibility)
+contracts. Apply [doctest compatibility rules](doctests-and-examples.md#rust-1101-compatibility)
 without accepting an unrelated attribute error as proof of the intended invalid
 usage.
 

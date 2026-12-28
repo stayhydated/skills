@@ -169,8 +169,8 @@ i18n for the human text.
 
 ## Separate Display Text from Static Labels and i18n
 
-Do not use `Display::to_string()` when the caller needs `&'static str`; it
-allocates a `String` and cannot be used in const contexts. Use the static label
+Calling `ToString::to_string` on a `Display` value returns an owned `String`
+and cannot be used in const contexts. Use the static label
 method for identifiers, metrics, schema names, generated code, and internal
 compatibility tokens.
 
@@ -289,8 +289,14 @@ impl CachePolicy {
     }
 }
 
-assert_eq!(CachePolicy::NoStore.label(), "no-store");
-assert!(CachePolicy::VARIANTS.contains(&"no-store"));
+let policies = [
+    CachePolicy::NoStore,
+    CachePolicy::Revalidate,
+    CachePolicy::StaleWhileRevalidate,
+];
+let labels = policies.map(CachePolicy::label);
+assert_eq!(labels, ["no-store", "revalidate", "stale-while-revalidate"]);
+assert_eq!(CachePolicy::VARIANTS, labels);
 ```
 
 If the public list has special ordering, filtering, feature-gated entries, or

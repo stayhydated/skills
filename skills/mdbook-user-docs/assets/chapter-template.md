@@ -1,6 +1,6 @@
 # [TODO: Outcome-oriented chapter title]
 
-<!-- Replace every TODO and remove every section that does not help this page's reader. -->
+<!-- Replace every TODO and remove unused sections and template comments. -->
 
 [TODO: In one or two sentences, state what the reader will accomplish or understand.]
 
@@ -13,15 +13,15 @@
 
 ## [TODO: Perform the task]
 
-1. [TODO: First action.]
-2. [TODO: Next action.]
-3. [TODO: Final action.]
+1. [TODO: Establish the starting state or working directory.]
 
-```console
-[TODO: Copyable command]
-```
+2. [TODO: Explain what the command does and any choice the reader must make first.]
 
-[TODO: Explain a choice or consequence only when it changes what the reader should do.]
+   ```sh
+   [TODO: Copyable command without the shell prompt]
+   ```
+
+3. [TODO: Complete the task.]
 
 ## Verify the result
 
@@ -33,9 +33,8 @@
 
 ## Troubleshoot
 
-| Symptom | Likely cause | Action |
-|---|---|---|
-| `[TODO: Observable symptom]` | [TODO: Distinguishable cause] | [TODO: Specific recovery step] |
+If [TODO: observable symptom], check [TODO: how to distinguish the cause].
+[TODO: Give the recovery step and explain how to confirm it worked.]
 
 ## Next steps
 

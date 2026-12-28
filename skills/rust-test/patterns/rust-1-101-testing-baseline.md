@@ -1,8 +1,9 @@
-# Rust 1.100 testing baseline
+# Rust 1.101 testing baseline
 
 ## Contents
 
 - [Scope boundary](#scope-boundary)
+- [Rust 1.101 release delta](#rust-1101-release-delta)
 - [Rust 1.100 release delta](#rust-1100-release-delta)
 - [Optional affix trimming](#test-optional-affix-trimming)
 - [Scoped cleanup guards](#test-scoped-cleanup-on-every-exit-path)
@@ -24,17 +25,17 @@
 - [Target-specific validation](#target-specific-validation)
 
 Use this pattern when a Rust test, doctest, compile-fail/UI expectation, target
-check, or validation command depends on the Rust 1.100 baseline. Keep the guidance
+check, or validation command depends on the Rust 1.101 baseline. Keep the guidance
 limited to testing. General implementation idioms belong in
 BeautifulRust's `rust-best-practices` core and `rust-best-practices-extra`.
 
 ## Scope boundary
 
-Apply Rust 1.100 guidance here only to:
+Apply Rust 1.101 guidance here only to:
 
 - assertion choice and failure diagnostics;
 - doctest imports, doctest attributes, and rustdoc validation commands;
-- compile-fail/UI expectations whose acceptance or diagnostics change on 1.100;
+- compile-fail/UI expectations whose acceptance or diagnostics change on 1.101;
 - Cargo command semantics, configuration, feature matrices, target checks, and
   lower-MSRV validation;
 - tests for public APIs that expose library behavior available on this baseline;
@@ -45,6 +46,43 @@ Do not turn a test patch into a general production-code modernization. Ownership
 API design, lint policy, builders, type-state, documentation style, and production
 performance changes remain outside this skill unless they are the explicit tested
 contract.
+
+## Rust 1.101 release delta
+
+Use the [Rust 1.101 release notes](https://doc.rust-lang.org/releases.html#version-11010-2026-12-24)
+to identify changed contracts. For example, a byte parser using
+[slice `split_once`](https://doc.rust-lang.org/std/primitive.slice.html#method.split_once)
+should preserve later separators and arbitrary bytes in the value. A repeated
+separator distinguishes a first-match contract from `rsplit_once`.
+
+```rust
+fn field_value(field: &[u8]) -> Option<&[u8]> {
+    field
+        .split_once(|&byte| byte == b'=')
+        .map(|(_, value)| value)
+}
+
+#[test]
+fn field_preserves_every_byte_after_the_first_separator() {
+    assert_eq!(field_value(b"key=a=\xff"), Some(&b"a=\xff"[..]));
+    assert_eq!(field_value(b"key="), Some(&b""[..]));
+    assert_eq!(field_value(b"key"), None);
+}
+```
+
+Select further checks only where the public API depends on them.
+
+- For `Vec::try_remove`, verify the returned value and remaining order. An index
+  equal to the length should yield `None` and leave the vector unchanged.
+- For `String::into_chars`, cover multibyte scalars and combining marks. A
+  grapheme may produce several items.
+- For `SyncView<T>`, exercise shared access to the enclosing type and exclusive
+  access to the wrapped value. Verify `Send` separately if ownership crosses
+  threads.
+- For pointer `try_cast_aligned`, distinguish alignment from validity. A
+  successful cast alone cannot justify a dereference.
+- Check the [effective Cargo profile](cargo-test-semantics.md#default-behavior-to-account-for)
+  before comparing debug assertions, panic paths, diagnostics, or coverage.
 
 ## Rust 1.100 release delta
 
@@ -142,9 +180,11 @@ fn failed_batches_roll_back_and_successful_batches_commit() {
 }
 ```
 
-Gate or omit the unwinding case when the tested profile uses `panic = "abort"`.
-Do not assert that a guard closure ran by recording calls into a spy; assert the
-resource or state it restores.
+Keep the guard in a named binding until the intended cleanup point. On Rust
+1.101 the deny-by-default `let_underscore_drop_guard` lint catches immediate
+discards via `let _ = ...` or `_ = ...`. Check the state the guard restores.
+Standard Cargo tests ignore the profile's `panic` setting,
+so test an aborting application in a separately built process when required.
 
 ## Test never-type and `Infallible` contracts
 
@@ -508,7 +548,7 @@ Cargo 1.99. All are carried forward on this baseline.
 
 ## Doctest and rustdoc effects
 
-Use [doctest compatibility guidance](doctests-and-examples.md#rust-1100-compatibility)
+Use [doctest compatibility guidance](doctests-and-examples.md#rust-1101-compatibility)
 for the `rustdoc::invalid_markdown_table` lint and the carried-forward
 unattached-attribute, `doc(cfg(...))`, and `rustdoc::unused_footnote_definition`
 rules. Follow
@@ -530,6 +570,16 @@ Follow [doctest validation](doctests-and-examples.md#validation) for custom rust
 pipelines, emitted/remapped artifacts, and separate execution alongside nextest.
 
 ## Compiler and expectation-file compatibility
+
+On Rust 1.101, check compile-fail fixtures for changes in both directions.
+
+- Safe functions with a non-Rust ABI now implement the `Fn` traits, and unary
+  operands can use later type information. Old rejection cases may compile.
+- The compiler rejects an expression-level `#[cfg]` that would leave invalid
+  syntax when removed, even if its predicate is true. Ambiguous tool and macro
+  attributes and nonliteral `doc` expressions on macro calls can also fail.
+- Recheck diagnostics and snapshots with the selected `trim-paths` setting
+  before changing expected paths.
 
 If a valid `Iterator` implementation is rejected on Rust 1.100.0, rerun with
 Rust 1.100.1 before changing source or diagnostics expectations. The patch
@@ -627,6 +677,9 @@ Use the repository's target commands for `no_std`, WASM, embedded, custom target
 and platform contracts. Host tests do not prove target linking or ABI behavior.
 In particular:
 
+- On 1.101, exercise thread-local teardown on affected `*-windows-gnu` targets
+  after the switch to native thread-local storage. Recheck FFI fixtures that
+  assumed distinct C-ABI zero-sized types could be interchanged.
 - Rust 1.100 promotes `wasm32-wasip3` to Tier 2 and makes `i686-pc-windows-gnu`
   Tier 2 without host tools; add a matrix lane only when the repository actually
   claims that target;

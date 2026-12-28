@@ -1,6 +1,6 @@
 ---
 name: mdbook-user-docs
-description: Creates, revises, and reviews en-US user-facing documentation in mdBook projects for products, CLIs, libraries, and APIs. Applies to tutorials, how-to guides, concepts, reference pages, migration guidance, and troubleshooting for end users. Excludes architecture and maintainer-only implementation documentation, which belongs in mdbook-internals.
+description: Write, revise, or review en-US mdBook documentation for users of products, CLIs, libraries, and APIs. Covers tutorials, how-to guides, concepts, reference, migration, and troubleshooting. Use mdbook-internals for maintainer-facing architecture and implementation docs.
 ---
 
 # User-facing mdBook documentation
@@ -9,13 +9,9 @@ description: Creates, revises, and reviews en-US user-facing documentation in md
 
 Create accurate en-US documentation that helps users complete a task or understand public behavior with minimal cognitive load. Lead with the outcome, verify claims against authoritative sources, and include implementation detail only when it changes a user decision or observable result.
 
-For a multi-package product workspace, maintain one canonical user-facing
-workspace book that accounts for every public member and provides all needed
-member and cross-member guidance. Treat member crates as parts of that book's
-product surface, not as reasons to create separate books or duplicate book
-navigation in member READMEs. A genuinely distinct product, audience, or
-deployment boundary belongs to its own documentation scope rather than becoming
-a second book for the same workspace product.
+Maintain one canonical user book per workspace product. Cover every public
+member there and avoid duplicating book navigation in member READMEs. A distinct
+product, audience, or deployment boundary can warrant a separate book.
 
 ## Request mode and write boundary
 
@@ -45,9 +41,9 @@ outside that scope. A prior review is not standing permission to edit.
 ### 1. Locate the correct book and protect existing work
 
 - Find the `book.toml` for the requested documentation. In a multi-package workspace, use the canonical workspace user book for public member documentation and confirm that its navigation accounts for the relevant member. If the repository contains multiple books, distinguish separate products or audiences from redundant member books; do not edit every book by default.
-- Use the repository's configured mdBook version when specified. Otherwise, use the latest stable mdBook, currently 0.5.4. Verify the CLI version with `mdbook --version` when running it directly. [mdBook releases](https://github.com/rust-lang/mdBook/releases/latest)
-- Read `[book].src` from `book.toml` and resolve it relative to the book root. Use `<book-src>/SUMMARY.md`; do not assume the source directory is `src/`.
-- Read the target chapter, adjacent chapters, `SUMMARY.md`, and relevant repository or directory-level instructions.
+- Match the repository's mdBook version and its preprocessor and renderer versions. For unpinned books, use the [latest stable mdBook release](https://github.com/rust-lang/mdBook/releases/latest) compatible with those tools. Verify direct CLI invocations with `mdbook --version`.
+- Resolve `[book].src` relative to the book root, accounting for wrapper or environment overrides. It defaults to `src/`. Read `<book-src>/SUMMARY.md`.
+- Read the target chapter, adjacent chapters, and relevant repository or directory-level instructions.
 - Inspect the current working tree or diff when available. Preserve unrelated edits and avoid broad formatting changes outside the requested scope.
 - Work only on en-US content. Leave translated locale trees and translation catalogs unchanged.
 
@@ -104,15 +100,14 @@ State the user impact first, then include only the mechanism needed to explain t
 - Reuse the book's established terminology. Do not rename a public concept solely to enforce stylistic consistency.
 - Put prerequisites before steps. Use ordered lists only for required sequence and bullets for unordered facts.
 - Make examples minimal, safe, and copyable. Use documented public service URLs, including production API base URLs, when they are part of the supported workflow. Use obvious placeholders such as `<PROJECT_ID>` for user-specific values; never include live credentials, tokens, personal data, or sensitive deployment URLs.
-- Give code fences accurate language identifiers and enough execution context to remove ambiguity.
+- Format literal flags and values as code to protect `--` and straight quotes from smart punctuation. Label every code fence, including `text` for plain output. Rustdoc treats unlabeled fences as Rust.
 - Show expected output only when it is a useful verification signal.
 - Remove throat-clearing, repetition, marketing language, and minimizing words such as “easy,” “simple,” “just,” or “obvious.”
 
 ### 6. Use mdBook features safely
 
 - Inspect `book.toml`, repository build wrappers, and dependency or CI configuration before using preprocessors or version-sensitive syntax.
-- The built-in `links` and `index` preprocessors run by default unless `[build].use-default-preprocessors = false`. Confirm that `links` is active before using `{{#include ...}}`.
-- Resolve include paths relative to the chapter that contains the include. Prefer named anchors over line ranges and keep each included region focused.
+- Confirm that `links` runs for the target renderer before using [source-backed examples](references/writing-toolkit.md#source-backed-examples). If `[build].use-default-preprocessors = false`, the book can still enable `links` explicitly with `[preprocessor.links]`.
 - Use [native admonitions](references/writing-toolkit.md#portable-callouts) when the book's renderer supports them. Use Mermaid, math, link-checking syntax, raw HTML, or an additional build dependency only when the project supports it or the user requests the configuration change.
 - Use a diagram only when it explains branching, interaction, state, or relationships more clearly than prose. Add a textual conclusion, and give images meaningful alt text.
 - Preserve the valid structure of `SUMMARY.md`. Use relative `.md` links for chapters when practical, one level-one heading per chapter unless the book deliberately differs, and no skipped heading levels.
@@ -137,9 +132,9 @@ not run. In Review mode, inspect the original checkout for accidental changes.
    If the override cannot be honored, validate in a safely isolated copy or
    report static review. In Review mode, report missing chapters and build only
    in a safely isolated copy as required above.
-2. Build with the repository wrapper or `mdbook build <book-root>`.
-3. Run the repository's Markdown, link, spelling, and style checks.
-4. Run `mdbook test <book-root>` only for testable Rust snippets. Validate other languages with project-native tooling.
+2. Build with the repository wrapper or `mdbook build <book-root>`. Inspect warnings and verify that included examples appear in the output.
+3. Run the repository's Markdown, link, spelling, and style checks. Verify changed links and heading fragments in the rendered book even if the build succeeds.
+4. For testable Rust snippets, run [`mdbook test <book-root>`](https://rust-lang.github.io/mdBook/cli/test.html). Use `--chapter <relative-path>` for a focused check and report its scope. Validate other languages with project-native tooling.
 5. Confirm navigation, local links, code fences, tables, images, and configured diagrams render correctly. Inspect normal content width for overflow and copyability.
 6. Re-read from the user's perspective and remove detail that does not affect action or understanding.
 7. Inspect the final diff for unrelated edits, accidental files, stale links, and unresolved placeholders.
@@ -150,6 +145,6 @@ could not run. Do not describe static review as a successful build or test.
 
 ## Resources
 
-- For a new chapter, start from [assets/chapter-template.md](assets/chapter-template.md) and replace or remove every placeholder and unused section.
+- For a new procedure, adapt [assets/chapter-template.md](assets/chapter-template.md) and remove unused sections and placeholders. For other chapters, follow the matching page pattern.
 - For page patterns, tables, diagrams, callouts, includes, and structural review, read [references/writing-toolkit.md](references/writing-toolkit.md).
 - Before finalizing, apply [references/review-checklist.md](references/review-checklist.md).

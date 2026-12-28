@@ -32,7 +32,7 @@ Prefer ordinary unit or integration tests for:
 - Make shutdown and cancellation observable through returned values, join handles, emitted events, closed channels, or public state transitions.
 - Keep tests hermetic: local fakes, temporary directories, local ports only when safely allocated, no uncontrolled network, and no dependency on host time.
 - For concurrency correctness, prefer small deterministic tests first. Use loom or stress loops only when already configured, requested, or clearly recommended.
-- When using fake or paused time, advance time explicitly and ensure all relevant tasks have reached the awaited state before asserting.
+- With a paused Tokio clock, wait for the task to register its timer. For ordinary timeouts, await the result and let the runtime auto-advance when idle. Reserve [`advance`](https://docs.rs/tokio/latest/tokio/time/fn.advance.html) for deliberate jumps, then await an observable completion signal. Expired timers can still be pending when `advance` returns.
 - Treat retries, serial execution, and timeout increases as flake triage tools, not fixes. Prefer root-cause repairs such as explicit synchronization, task joins, scoped resources, and deterministic ordering.
 
 ## Validation

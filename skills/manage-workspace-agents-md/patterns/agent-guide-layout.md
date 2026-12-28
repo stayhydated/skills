@@ -43,14 +43,13 @@ Prefer concise root guidance unless repository complexity clearly justifies more
 - Common commands: point to the evidenced runner file when it is the canonical command list; do not duplicate the whole runner.
 - Sync rules: only existing surfaces with evidenced or explicitly required synchronized edits.
 - Manifests, lockfiles, dependency automation config, package-manager config, runner files, and CI files: use as evidence, not an inventory to reproduce. Retain useful working agreements about them, including routine ones, when they clarify an action, prevent a mistake, or express a maintainer requirement.
-- Long procedures: move to nested `AGENTS.md` or docs without dropping essential root-level constraints or completion requirements.
-- Target-platform limits: when an evidenced agent runtime has an instruction size or truncation limit, keep the applicable root and nested guidance below that limit or split local procedures closer to the files they govern.
+- Keep essential constraints and completion requirements visible. Use the [target runtime's discovery rules](evidence-and-scope.md#agent-platform-compatibility) to check whether a split reduces the loaded instructions and keeps the procedure discoverable.
 
 If exceeding 220 lines or a known platform limit, name the reason in the handoff: required working agreements, distinct public surfaces, unavailable nested guidance, generated-output complexity, public-contract complexity, or explicit user request. A known platform limit needs a mitigation, not just an explanation.
 
 ## Split guidance triggers
 
-Prefer a nested `AGENTS.md` or local docs when:
+Consider a nested `AGENTS.md` or a pointer to existing local docs in these situations. Propose moves outside the authorized files without applying them.
 
 - one subtree has a different runner, release flow, generator, or public contract evidenced by repository files;
 - a procedure needs more than 8-10 bullets;

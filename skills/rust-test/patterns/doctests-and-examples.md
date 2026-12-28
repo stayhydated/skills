@@ -6,7 +6,7 @@ Use doctests when documentation examples are part of the public contract.
 
 - public API examples in rustdoc comments;
 - README examples included by crate docs or validated by the repository's existing workflow;
-- small examples that demonstrate user-facing behavior with `assert!`, `assert_eq!`, or `assert_matches!` on the Rust 1.100 baseline when a public enum/error variant is the documented contract;
+- small examples that demonstrate user-facing behavior with `assert!`, `assert_eq!`, or `assert_matches!` on the Rust 1.101 baseline when a public enum/error variant is the documented contract;
 - public invalid-usage examples where `compile_fail` communicates a type-level contract;
 - examples that should compile but should not run in CI, using `no_run`.
 
@@ -42,7 +42,12 @@ Prefer ordinary unit, integration, or compile-fail/UI tests for:
 - Account for feature flags that affect public documentation examples. A doctest
   command without the required feature does not prove feature-gated examples.
 
-## Rust 1.100 compatibility
+## Rust 1.101 compatibility
+
+Rust 1.101 rejects nonliteral expressions in `doc` attributes on macro
+invocations. When generated documentation fails to compile, inspect where the
+attribute lands. Apply the attribute to the emitted item if that item owns the
+documentation. Recheck the rendered page and the affected doctests.
 
 Rust 1.100 adds the `rustdoc::invalid_markdown_table` lint for unescaped `|` in
 documentation table rows, such as `a || b` in inline code, where rustdoc
@@ -51,7 +56,7 @@ silently discards the content after the extra column divider. Escape the pipe as
 other rustdoc lints, run the repository's rustdoc build or lint command when
 tables or warning policy change. Passing doctests alone does not prove the
 rendered docs are warning-free. Doctests that print type names or debug-escaped
-text can also change with the [`!` and escaping updates](rust-1-100-testing-baseline.md#compiler-and-expectation-file-compatibility).
+text can also change with the [`!` and escaping updates](rust-1-101-testing-baseline.md#compiler-and-expectation-file-compatibility).
 
 The [Rust 1.99 compatibility notes](https://doc.rust-lang.org/releases.html#version-1990-2026-10-01)
 changed two doctest assumptions that remain in force:

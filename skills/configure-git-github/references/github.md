@@ -3,18 +3,23 @@
 ## Inspect the target
 
 Read **Settings → General → Pull Requests**, the branch's applicable rulesets,
-and classic branch protection. With GitHub CLI, these equivalent reads use an
-explicit target. Set `repo` to the intended owner and repository on the selected
-host. For GitHub Enterprise Server, select its hostname with `GH_HOST` and use
-the documentation for that server version.
+and classic branch protection. Set `repo` to the intended owner and repository.
+The examples target GitHub.com. For GitHub Enterprise Server, substitute its
+hostname and a [REST API version](https://docs.github.com/en/rest/about-the-rest-api/api-versions)
+supported by that server.
 
 ```sh
 repo='OWNER/REPO'
-gh api "repos/$repo" --jq '{full_name, default_branch, visibility, allow_squash_merge, allow_merge_commit, allow_rebase_merge, squash_merge_commit_title, squash_merge_commit_message, delete_branch_on_merge}'
-branch_path=$(gh api "repos/$repo" --jq '.default_branch | @uri')
-gh api --paginate "repos/$repo/rulesets?includes_parents=true"
-gh api --paginate "repos/$repo/rules/branches/$branch_path"
-gh api "repos/$repo/branches/$branch_path/protection"
+read_repository_policy() {
+  gh api --hostname github.com --method GET -H 'X-GitHub-Api-Version: 2026-03-10' "$@"
+}
+read_repository_policy "repos/$repo" --jq '{full_name, default_branch, visibility,
+  allow_squash_merge, allow_merge_commit, allow_rebase_merge, squash_merge_commit_title,
+  squash_merge_commit_message, delete_branch_on_merge}'
+branch_path=$(read_repository_policy "repos/$repo" --jq '.default_branch | @uri')
+read_repository_policy --paginate "repos/$repo/rulesets?includes_parents=true"
+read_repository_policy --paginate "repos/$repo/rules/branches/$branch_path"
+read_repository_policy "repos/$repo/branches/$branch_path/protection"
 ```
 
 The ruleset list identifies owners and enforcement states. The branch rules
@@ -22,7 +27,9 @@ endpoint shows active rules from all applicable rulesets. Classic protection
 has a separate endpoint that requires administration read access. Check
 authentication, permissions, and feature availability when a field is missing
 or a request returns HTTP 401, 403, or 404.
-Inspect applicable ruleset details for bypass actors when visible.
+For each applicable ruleset, inspect `repos/$repo/rulesets/$id`. GitHub
+omits `bypass_actors` unless the caller has write access to that ruleset.
+Treat missing bypass data as unknown and preserve it during updates.
 [Rules API](https://docs.github.com/en/rest/repos/rules) ·
 [Branch protection API](https://docs.github.com/en/rest/branches/branch-protection) ·
 [Repository settings API](https://docs.github.com/en/rest/repos/repos#update-a-repository)
@@ -68,9 +75,14 @@ accumulate. Reuse the policy that already owns the setting.
 - **Required checks.** Take exact check names and their producing app from a
   successful PR run. GitHub requires a check to have passed in that repository
   within the preceding seven days. Use unique job names and select the expected
-  app where available. A workflow skipped by a path filter can leave its
-  required check pending. Require a check that reports on every applicable PR
-  and fails when relevant work fails. If CI is new, land it and observe a run first.
+  app where available. Verify the result on the latest PR revision. A manual
+  `workflow_dispatch` run on the same commit cannot satisfy a PR ruleset.
+  If CI is new, land it and observe a `pull_request` run first.
+- **Skipped checks.** A workflow skipped by a path filter can leave a check
+  pending. A skipped job can count as success, even after a dependency fails.
+  For conditional CI, require a final job that runs with `if: always()` and
+  explicitly checks each required `needs.<job_id>.result`. Verify that a failed
+  prerequisite blocks merging.
   [Troubleshooting required checks](https://docs.github.com/en/pull-requests/how-tos/merge-and-close-pull-requests/troubleshooting-required-status-checks)
 - **Concurrent merges.** Require an up-to-date branch when the team needs CI
   against the latest base and can afford reruns. For a busy branch, consider

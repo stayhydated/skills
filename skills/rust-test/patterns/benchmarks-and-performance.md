@@ -31,6 +31,7 @@ Prefer ordinary tests, profiling, or manual analysis for:
 - Use `std::hint::black_box` when the repository MSRV supports it; otherwise follow the local Criterion version and imports.
 - Use stable, behavior-named benchmark IDs and groups so historical output remains comparable.
 - Record throughput units when they make results easier to interpret.
+- When evaluating Rust 1.101 [`#[optimize]` hints](https://blog.rust-lang.org/2026/12/24/Rust-1.101.0/#per-function-configurable-optimizations), compare the same workload, target, and optimized profile with and without the hint. Measure artifact size separately from throughput.
 - Do not treat a successful benchmark run as proof of correctness; pair benchmarks with correctness tests.
 
 ## Validation and handoff

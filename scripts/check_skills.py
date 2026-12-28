@@ -22,6 +22,7 @@ ShortDescription = Annotated[
     str, StringConstraints(strip_whitespace=True, min_length=25, max_length=64)
 ]
 BrandColor = Annotated[str, StringConstraints(pattern=r"^#[0-9A-Fa-f]{6}$")]
+Products = Annotated[list[Literal["CHAT", "CODEX"]], Field(min_length=1)]
 
 OPENAI_YAML = YAML(typ="safe")
 OPENAI_YAML.allow_duplicate_keys = False
@@ -31,7 +32,7 @@ class Policy(pydantic.BaseModel):
     model_config = STRICT_MODEL
 
     allow_implicit_invocation: bool | None = None
-    products: Annotated[list[Literal["CHAT", "CODEX"]], Field(min_length=1)] | None = None
+    products: Products | None = None
 
 
 class DependencyTool(pydantic.BaseModel):
@@ -128,7 +129,9 @@ def validate_openai_metadata(skill_dir: Path) -> list[str]:
 
 def main() -> int:
     skill_dirs = sorted(
-        path for path in SKILLS_ROOT.iterdir() if path.is_dir() and not path.name.startswith(".")
+        path
+        for path in SKILLS_ROOT.iterdir()
+        if path.is_dir() and not path.name.startswith(".")
     )
     if not skill_dirs:
         print(f"No skill directories found under {SKILLS_ROOT}", file=sys.stderr)

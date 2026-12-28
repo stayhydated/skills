@@ -2,7 +2,7 @@
 name: rust-best-practices-extra
 description: >
   Add Bon builders, Statum lifecycles, dependency adoption policy, Strum/i18n
-  boundaries, code generation, and Rust 1.100 guidance to BeautifulRust's
+  boundaries, code generation, and Rust 1.101 guidance to BeautifulRust's
   rust-best-practices. Use alongside that core when writing, refactoring,
   reviewing, optimizing, or documenting Rust; apply these explicit preferences
   and overrides within the requested scope.
@@ -16,8 +16,8 @@ skill and read supporting references only for the task at hand. If the core is
 unavailable, apply these additions and report that the core was not loaded;
 do not silently install or substitute another same-named skill.
 
-This stable companion was validated with
-[BeautifulRust revision `b9718436`](https://github.com/morganlinton/BeautifulRust/tree/b9718436d77ee7bcf17cdcb6aa27628feb95d97a/skills/rust-best-practices).
+This companion was reviewed against
+[BeautifulRust revision `35577640`](https://github.com/morganlinton/BeautifulRust/tree/355776404b0a115df476401f86e3cbe2bc9cd15d/skills/rust-best-practices).
 When updating the core, review its changed guidance against these overrides.
 
 User instructions and repository requirements govern the work. Within those
@@ -25,7 +25,7 @@ constraints, the additions and explicit overrides below take precedence over
 conflicting advice in the core or its source digests. Core guidance owns the
 remaining general Rust idioms; keep house style distinct from correctness.
 
-Assume **Rust 1.100 stable** and **edition 2024** unless the repository or user
+Assume **Rust 1.101 stable** and **edition 2024** unless the repository or user
 specifies another target. Respect toolchain files, MSRV, features, targets,
 `no_std`, workspace lints, and release policy.
 

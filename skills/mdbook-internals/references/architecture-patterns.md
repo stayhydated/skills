@@ -94,7 +94,9 @@ sequenceDiagram
 ```
 ````
 
-Then state: "The `202` response guarantees queue acceptance, not execution or durable result commit."
+In this example, the API waits for queue acceptance before returning `202`. The result can still be pending. Verify that ordering in the handler before making the same claim about a real API.
+
+Trace the failure window between commit and acknowledgment. If the worker exits there, can the queue redeliver the command? Verify what, if anything, prevents a second result and check whether other effects, such as notifications, can repeat.
 
 ## Lifecycle documentation
 
@@ -171,7 +173,7 @@ Separate configuration syntax from operational guidance. A setting table explain
 
 Use a table for alternatives, then record the decision in prose.
 
-| Option | Strength | Cost | Rejected because |
+| Option | Strength | Cost | Outcome |
 |---|---|---|---|
 | Direct database polling | Simple dependencies | Polling load and latency | Does not meet latency target at expected scale |
 | Queue | Explicit backpressure | Additional operational component | Selected |
@@ -198,6 +200,7 @@ Do not hide the decision in the table. State it clearly and list consequences.
 - Show external systems and trust boundaries when relevant.
 - Avoid decorative colors or custom Mermaid directives unless the book standardizes them.
 - Avoid syntax newer than the installed Mermaid version.
+- Give diagram images meaningful alt text and check label legibility at normal content width, even when the theme supports [image zoom](https://rust-lang.github.io/mdBook/format/markdown.html#zoom-in).
 - Add a textual conclusion and any invariants the diagram implies.
 
 ## Structural-density review
@@ -219,21 +222,21 @@ A section that dominates the chapter often conceals a second maintenance problem
 
 ## Source inclusion
 
-The built-in `links` and `index` preprocessors run by default unless `[build].use-default-preprocessors = false`. Confirm that `links` is active before including a focused anchored region:
+The built-in [`links` preprocessor](https://rust-lang.github.io/mdBook/format/configuration/preprocessors.html) expands both include helpers. If `[build].use-default-preprocessors = false`, check for an explicit `[preprocessor.links]` and verify that it runs for the target output.
+
+Resolve paths relative to the containing chapter. For an excerpt, confirm that the source contains a matching `ANCHOR: retry_contract` and `ANCHOR_END: retry_contract` pair. Check the rendered excerpt against those boundaries.
 
 ````markdown
-```rust
+```rust,noplayground
 {{#include ../../src/worker.rs:retry_contract}}
 ```
 ````
 
-Resolve the include path relative to the chapter that contains the directive. Prefer named anchors over line ranges and include only enough code to establish the relevant contract or extension pattern. Avoid:
+Choose the [include helper and Rust fence attributes](https://rust-lang.github.io/mdBook/format/mdbook.html#including-files) to match the example.
 
-- Whole files.
-- Generated code.
-- Line-number ranges likely to drift.
-- Snippets that require extensive hidden context.
-- Duplicating a schema that has a generated reference page.
+- An anchored `#include` inserts just the selected region. Prefer named anchors to line ranges. Link to generated references for large schemas.
+- `{{#rustdoc_include ../../examples/retry.rs:retry_contract}}` keeps the whole example available to rustdoc. Readers can reveal the surrounding lines, so verify that the entire file can be published. [The build also copies non-Markdown files](https://rust-lang.github.io/mdBook/cli/build.html) under the book source directory into the output.
+- `noplayground` removes the external Run button while keeping local tests. Use `no_run` for examples that should compile without executing. Check `[rust].edition` and any per-block override. Label logs and command output as `text` so rustdoc skips them.
 
 ## What not to document
 

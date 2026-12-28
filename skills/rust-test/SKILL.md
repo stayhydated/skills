@@ -1,17 +1,32 @@
 ---
 name: rust-test
-description: Design, patch, audit, or align idiomatic Rust tests with evidence-based, mock-free guidance for unit tests, integration/e2e tests, doctests, insta snapshots, compile-fail/UI tests, golden files, fixtures, property tests, fuzz tests, async/concurrency tests, unsafe-code validation, Criterion benchmarks, Cargo test semantics, Rust 1.100 test idioms, feature/target/MSRV matrices, flaky-test triage, coverage/mutation evidence, and focused validation.
+description: >
+  Design, edit, or audit mock-free Rust tests and choose focused Cargo checks.
+  Use for regressions, doctests, compiler diagnostics, fixtures and snapshots,
+  async or unsafe code, fuzzing, benchmarks, flaky tests, coverage, and
+  feature, target, or MSRV validation.
 ---
 
-# rust-test
+# Rust tests
 
-Use this skill when the user asks to add, fix, refactor, audit, or explain Rust tests or Rust test strategy. It is especially relevant for generated output, diagnostics, CLI output, serialization, parsers, proc macros, fixture-heavy tests, public documentation examples, fuzz/property validation, async or concurrent behavior, unsafe or FFI-heavy code, feature-flag, target-specific, or MSRV-sensitive behavior, flaky tests, performance-sensitive code, Cargo test command selection, coverage/mutation evidence, and snapshot review workflows.
+Start with the behavior the user wants to prove and the evidence that would
+distinguish a regression from a correct result. Follow the repository's
+harnesses, fixture layout, naming, runners, and expectation workflow. Use
+this skill for non-Rust testing only when the repository explicitly routes it
+here.
 
-## Operating principle
+## Mock-free testing
 
-Tests should express the contract clearly and fail with useful diffs. Match the test type to the contract being protected: unit tests for narrow logic, integration/e2e tests for public workflows and real boundaries, doctests for public examples, compile-fail/UI tests for compiler-facing contracts, snapshots/goldens for reviewable deterministic output, property/fuzz tests for broad input spaces, async/concurrency tests for task lifecycle and synchronization behavior, unsafe-code validation for invariants the type system cannot prove, and benchmarks for performance behavior. Prefer the repository's existing test conventions. Do not silently introduce new dev-dependencies, test runners, fuzzers, benchmark harnesses, async runtimes, Miri/sanitizer/loom gates, or snapshot tools unless the repository already uses them or the user explicitly asks to standardize on them.
+Decline mock-object tests that verify internal call arguments, counts, or
+ordering. They can break during a refactor even when behavior is unchanged.
+Explain the tradeoff briefly and offer a test of the observable outcome.
 
-Refuse mock-object tests that program expectations for collaborator calls and then verify call arguments, counts, or ordering. They couple tests to implementation choreography, can fail during behavior-preserving refactors, and can pass while the public outcome is wrong. If a user asks for this style, explain the refusal briefly and implement or propose a contract-focused alternative instead. Prefer the smallest real integration/e2e seam that proves public behavior. When a real boundary is impractical, a deterministic stub or lightweight fake may control inputs or provide an in-memory implementation, but assertions must target observable state, outputs, artifacts, or public protocol effects rather than calls into the double. Do not add a mocking framework, extend mock expectations already present, or disguise a spy as a fake. Do not rewrite unrelated existing mocks unless they are in the requested scope.
+Exercise the smallest real boundary that proves the behavior. When that is
+impractical, use a deterministic stub or lightweight fake to supply inputs.
+Assert on state, output, artifacts, or public protocol effects. For example,
+verify the bytes a client sends to a local HTTP server instead of counting
+calls to its transport helper. If no such test fits the request, describe
+the missing boundary. Leave unrelated mocks alone.
 
 ## Idiomatic Rust requirement
 
@@ -37,81 +52,56 @@ idiomaticity. Keep the policy and the language-level guidance distinct.
 
 ## Boundary with the Rust core and extra skills
 
-Keep this skill test-scoped. Use it for assertion choice, test harness shape, doctest behavior, UI/diagnostic expectations, snapshot/golden review, fuzz/property/benchmark harnesses, async/concurrency validation, unsafe-code evidence, and Cargo validation semantics. Do not use it to give broad implementation style guidance such as API ownership, generic dispatch, error type design, builder/type-state selection, comment policy, lint policy, or production performance refactors unless those choices are the explicit test contract. For overall Rust code patterns, use BeautifulRust's `rust-best-practices` core alongside `rust-best-practices-extra` for our preferences and explicit overrides. This skill owns mock-free test strategy when the core suggests mock-object infrastructure. When the user asks whether tests prove the behavior, stay here.
+Use this skill to assess whether a test proves the behavior. For production
+code, use BeautifulRust's `rust-best-practices` with `rust-best-practices-extra`
+when available. Apply the mock-free policy here if the core recommends mock
+objects. Address production design only when it affects the tested contract
+or the user requests it.
 
-## Rust 1.100 test-specific baseline
+## Rust 1.101 test-specific baseline
 
-Assume **Rust 1.100 stable** and **edition 2024** unless the repository explicitly
+Assume **Rust 1.101 stable** and **edition 2024** unless the repository explicitly
 declares a lower MSRV or the user gives a different target. Respect existing
 `rust-toolchain.toml`, CI, `Cargo.toml`, workspace lints, target support, and
 public API stability before introducing an API that exceeds the declared MSRV.
-Read [the baseline pattern](patterns/rust-1-100-testing-baseline.md) for API edge
+Read [the baseline pattern](patterns/rust-1-101-testing-baseline.md) for API edge
 cases, compiler/expectation compatibility, and target-specific contracts. It
-distinguishes the [Rust 1.100 release delta](https://doc.rust-lang.org/releases.html#version-11000-2026-11-12)
+distinguishes the [Rust 1.101 release delta](https://doc.rust-lang.org/releases.html#version-11010-2026-12-24)
 from carried-forward behavior; earlier stabilization dates are not reset by this
 baseline update.
 
 Use [assertion guidance](patterns/automated-testing.md#prefer-assert_matches-for-variant-checks),
 [Cargo semantics](patterns/cargo-test-semantics.md#default-behavior-to-account-for),
-and [doctest compatibility guidance](patterns/doctests-and-examples.md#rust-1100-compatibility)
+and [doctest compatibility guidance](patterns/doctests-and-examples.md#rust-1101-compatibility)
 when those surfaces change. Keep all version-specific guidance test-scoped.
 
-## When to use this skill
+## Choose the test and validation scope
 
-Use it for:
-
-- Rust unit, integration, end-to-end, doc, fixture, regression, and example tests;
-- deciding whether `insta` snapshot tests fit a Rust change;
-- updating and reviewing `.snap`, `.snap.new`, `.pending-snap`, `.stderr`, golden, fixture, generated-output, corpus, or benchmark expectation files;
-- proc-macro, compiler diagnostic, doctest `compile_fail`, or UI tests;
-- property-based tests for invariants, round trips, parser/formatter behavior, generated inputs, and stateful contracts;
-- fuzz targets, minimized crash regressions, corpus updates, and input-hardening strategy;
-- async runtime behavior, task cancellation, channels, streams, timeouts, fake time, shutdown, and concurrency regressions;
-- unsafe code, FFI boundaries, pointer manipulation, custom allocators, atomics, panic/drop safety, Miri, sanitizer, or loom validation strategy;
-- feature-flag combinations, `cfg` gates, target triples, `no_std`, WASM, embedded, platform-specific behavior, and MSRV-sensitive test selection;
-- Criterion or other existing Rust benchmark harnesses for performance-sensitive code;
-- replacing mock-object tests or brittle text assertions with clearer state, structural, snapshot, integration, or e2e assertions;
-- choosing focused validation commands for Rust test, benchmark, doctest, fuzz, feature/target/MSRV, unsafe-code, nextest, coverage/mutation, or expectation-file changes.
-
-Do not use it for non-Rust testing unless the repository explicitly routes that work here.
-
-## Decision kernel
-
-1. Inspect current Rust test evidence before changing strategy.
-2. Identify the contract: pure logic, public API, public workflow, documentation example, compiler diagnostic, generated output, robustness across inputs, async/concurrency behavior, unsafe-code invariant, target/feature support, or performance.
-3. Preserve existing harnesses, fixture layout, naming, runners, benchmark/fuzz layout, and snapshot workflow.
-4. Use unit tests for small deterministic logic and integration/e2e tests for public seams or cross-component behavior.
-5. Use doctests for public documentation examples and README/API samples that should compile or run.
-6. Use `insta` for reviewable large or structured outputs when it is already used, requested, or explicitly proposed.
-7. Use compile-fail/UI tests for compiler diagnostics, proc macros, trait-bound failures, and type-level contracts when configured or requested.
-8. Use property tests when invariants should hold across many generated inputs and the repository already uses or requests that style.
-9. Use fuzz tests for parser, deserializer, protocol, unsafe, or untrusted-input surfaces when fuzzing is configured or explicitly requested.
-10. Use Criterion or the repository's benchmark harness when performance is part of the contract or regression risk.
-11. Refuse mock-object interaction verification. Replace it with state or output assertions through the smallest real integration/e2e seam, fixture, deterministic stub, or local fake that preserves the observable contract. If no viable mock-free seam exists within scope, report the evidence gap and the production seam needed instead of generating a mock test.
-12. Normalize only incidental nondeterminism outside the tested contract. Never sort away required ordering, redact fields being tested, or alter property/fuzz inputs or benchmark workloads to make results agree.
-13. Validate with focused commands and review expectation-file diffs intentionally.
-14. Treat feature flags, mutually exclusive features, `cfg` gates, target triples, MSRV, and `no_std`/WASM/embedded constraints as part of the tested contract when they affect behavior or compilation.
-15. For async, concurrent, time-sensitive, or background-task behavior, prefer deterministic synchronization, fake or paused time, joined tasks, and repository-standard runtime patterns over sleeps and timing assumptions.
-16. For unsafe, FFI, atomics, custom allocators, or memory-invariant changes, pair public functional tests with invariant-focused regressions and use Miri, sanitizers, loom, or fuzzing only when configured, requested, or clearly labeled as recommended.
-17. Prefer structural assertions for typed errors, variants, spans, exit codes, and machine-readable fields. On the Rust 1.100 baseline, use `assert_matches!` for a single-pattern assertion when the mismatched value should be printed. Assert exact text only when wording is part of the public contract.
-18. Keep Rust 1.100 guidance test-specific. General implementation guidance belongs to BeautifulRust's `rust-best-practices` core and our `rust-best-practices-extra` additions unless the code pattern itself is being tested.
-19. In workspaces, identify the affected package graph before selecting validation. Prefer package-scoped commands first, then dependent package tests when public APIs or shared fixtures changed.
-20. Account for Cargo test semantics before claiming what a command proves: package selection, target selection, doctests, examples, feature flags, test filters, and libtest arguments all matter.
-21. Treat retries and serial execution as flake triage tools, not correctness fixes. Prefer root-cause repairs such as deterministic synchronization, isolated temp resources, explicit task joins, and stable ordering.
-
-## Required evidence
-
-Before patching or recommending test changes, inspect the relevant subset of:
-
-- `Cargo.toml`, workspace manifests, dev-dependencies, feature flags, feature matrices, bench targets, fuzz manifests, and workspace dependency policy;
-- `rust-toolchain.toml`, package `rust-version`, `.cargo/config.toml`, Cargo lints such as `unused_dependencies`, dependency cooldowns, inherited `default-features`, profiles, CI incremental behavior, `build.warnings` or `resolver.lockfile-path`, MSRV policy, target matrix, `no_std`/WASM/embedded support, platform-specific `cfg`s, Rust 1.100-sensitive compiler, doctest, formatting, or target configuration, and feature-combination expectations affected by the change;
-- existing `tests/`, `src/**/tests`, `benches/`, `examples/`, `fixtures/`, `snapshots/`, `fuzz/`, corpus directories, UI-test directories, generated outputs, and e2e harnesses;
-- CI workflows, `justfile`, `Makefile`, `cargo-nextest` config, `cargo-insta` config, benchmark scripts, fuzz scripts, target-specific jobs, feature-matrix jobs, MSRV jobs, coverage/mutation jobs, or other runner files;
-- existing `insta`, `trybuild`, UI-test, golden-file, fixture, property-test, fuzz, doctest, Criterion, `cargo bench`, `cargo-fuzz`, `nextest`, `cargo hack`, async-runtime, fake-time, concurrency, Miri, sanitizer, loom, coverage, mutation-testing, e2e, mocking-framework, or test-double usage;
-- existing coverage, mutation-testing, or quality-gate tooling only when the repository already uses it or the user asks about coverage strength;
-- public docs, README examples, CLI help, schemas, generated outputs, diagnostics, protocols, compatibility files, target/platform guarantees, or performance claims affected by the change.
-
-If evidence is incomplete, produce an evidence-limited patch, audit, or strategy note instead of guessing.
+- Match the smallest test to the failure. Use a unit test for local logic, an
+  integration or end-to-end test for a public workflow, a doctest for an
+  executable API example, and a compile-fail or UI case for a compiler contract.
+- Prefer structural assertions for errors, variants, spans, exit codes, and
+  machine-readable fields. Use `assert_matches!` for one pattern when the
+  mismatched value should be printed. Compare exact wording only when the
+  wording itself is part of the contract.
+- Use snapshots or goldens for reviewable deterministic output. Normalize only
+  incidental variation. Preserve required ordering and fields under test,
+  and review each changed expectation before accepting it.
+- Use property tests for invariants, fuzzing for broad input spaces, and the
+  existing benchmark harness for performance. Preserve the input or workload
+  that exposed a failure. Follow the [dependency policy](#dependency-boundary)
+  before introducing any tool.
+- For concurrent work, synchronize on observable progress, join tasks and
+  control time when needed. Use retries and serial execution to investigate
+  flakes. Fix the scheduling assumption or shared resource behind them.
+- For unsafe code, FFI, atomics or custom allocators, pair public behavior tests
+  with checks of the relevant invariants. Run applicable configured checks such
+  as Miri, sanitizers or loom. A passing functional test cannot establish
+  soundness.
+- Start with the affected package. Include dependents when public APIs or
+  shared fixtures changed. Check Cargo configuration, effective profiles,
+  selected features, targets, MSRV and test counts before reporting coverage.
+  Run doctests separately when the selected command excludes them.
 
 ## Evidence tiers
 
@@ -147,10 +137,10 @@ In read-only modes, propose fixes without modifying tests, fixtures, snapshots, 
 
 ## Pattern map
 
-Use these support files as source material, not default output. Summarize only the relevant pattern unless the user asks for a full checklist or patch:
+Read only the patterns that apply to the requested contract.
 
 - `patterns/automated-testing.md`: core unit, integration, doctest, assertion, parameterized, and snapshot test shape.
-- `patterns/rust-1-100-testing-baseline.md`: Rust 1.100 test-specific assertion, library-API, Cargo/rustdoc, compiler, target, and expectation-compatibility guidance without broad code-style overlap.
+- `patterns/rust-1-101-testing-baseline.md`: Rust 1.101 test-specific assertion, library-API, Cargo/rustdoc, compiler, target, and expectation-compatibility guidance without broad code-style overlap.
 - `patterns/cargo-test-semantics.md`: Cargo package/target/feature/doctest/libtest command semantics and what a validation command proves.
 - `patterns/boundary-and-e2e.md`: public seams, integration/e2e tests, CLI binary integration, refusing mock-object tests, and choosing contract-focused substitutes.
 - `patterns/doctests-and-examples.md`: doctests, README examples, rustdoc mechanics, `no_run`, `compile_fail`, and public API samples.
@@ -169,11 +159,13 @@ Use these support files as source material, not default output. Summarize only t
 
 ## Dependency boundary
 
-A new testing, fuzzing, benchmarking, snapshot, async-runtime, fake-time, sanitizer, Miri, loom, coverage, mutation-testing, feature-matrix, or command-runner dependency is a code change, not a default recommendation. Do not add or recommend a mocking framework. Add or require another new Rust test dependency only when:
+Do not add or recommend a mocking framework. Follow these rules for other
+test dependencies, runners and validation tools:
 
-1. the repository already uses it in the relevant workspace or has standardized on it;
-2. the user explicitly asked to introduce or standardize the tool; or
-3. the response is an audit/strategy proposal that clearly labels the dependency as **Recommended**, not current repository policy.
+- Adopt a tool in a patch only if the relevant workspace already uses it,
+  repository policy calls for it, or the user requested its introduction.
+- In an audit or strategy proposal, label a new tool **Recommended** and
+  explain the tradeoff. Leave the repository unchanged.
 
 When adding a dev-dependency or tool-specific dependency, follow the repository's existing dependency placement, feature, workspace-version, MSRV, CI, and target-platform conventions.
 

@@ -22,7 +22,9 @@ Use language like this after inspecting repository evidence and applicable compl
 
 Separate iteration checks from completion requirements. Preserve explicit local test, lint, formatting, security, compatibility, and PR gates even when CI does not enforce them. Use CI as evidence of automated merge checks, not as permission to weaken additional maintainer requirements. Do not turn every CI job into a local prerequisite without checking the intended contributor workflow.
 
-Respect the selected mode's write boundary. In Audit, Alignment, and Checklist modes, report required fix or generation commands without running them; use read-only equivalents when available and disclose remaining checks.
+Respect the selected mode's write boundary. In Audit, Alignment, and Checklist modes, inspect runner definitions for side effects before invoking a check. Report required fix or generation commands without running them. If a tool might rewrite files, use a verified read-only alternative or disclose the gap.
+
+When checking [instruction discovery](evidence-and-scope.md#agent-platform-compatibility), distinguish a static inspection of file order and byte counts from a fresh runtime confirmation. A session started before an edit may still have the previous instructions. Report what the evidence actually establishes.
 
 ## Validation examples by change type
 
@@ -40,7 +42,7 @@ Use these examples to choose evidence to look for. Do not copy commands unless e
 
 ## Validation wording
 
-The canonical validation contract lives in `SKILL.md`. Handoffs and templates must use the exact applicable line or lines from that section rather than synonyms or local rewrites. This file explains how to choose evidence and validation scope; it is not the source of truth for the wording itself.
+Use the exact applicable lines from [Validation wording](../SKILL.md#validation-wording) in the handoff.
 
 ## Avoid false certainty
 

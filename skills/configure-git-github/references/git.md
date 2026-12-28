@@ -34,7 +34,7 @@ files. Substitute representative project paths for the example paths below.
 ```sh
 git add -- .gitattributes
 git add --renormalize .
-git check-attr text eol diff merge filter -- scripts/build.sh tools/build.cmd assets/logo.png
+git check-attr --cached text eol diff merge filter -- scripts/build.sh tools/build.cmd assets/logo.png
 git ls-files --eol -- scripts/build.sh tools/build.cmd assets/logo.png
 git diff --cached --stat
 git diff --cached
@@ -54,17 +54,27 @@ Commit shared build and generated-output patterns to `.gitignore`. Use
 file, including in linked worktrees. Put personal cross-project patterns in
 `core.excludesFile`. Verify a candidate with
 `git check-ignore -v -- path/to/output` and check whether `git ls-files -- path/to/output`
-already lists it. Ignore rules affect untracked files. Removing a tracked file
+already lists it. For a tracked path, add `--no-index` to `git check-ignore`
+to test which pattern would apply if it were untracked. Removing a tracked file
 from the index changes the next commit and needs its own justification.
 [Git ignore rules](https://git-scm.com/docs/gitignore) ·
+[Debug ignore rules](https://git-scm.com/docs/git-check-ignore) ·
 [Git path resolution](https://git-scm.com/docs/git-rev-parse)
 
 ## Client settings
 
-For each relevant key, inspect `git config --show-origin --show-scope --get-all KEY`.
-An absent value uses Git's fallback. Apply a requested per-clone preference with
-`git config --local KEY VALUE` and read it back. Common choices depend on how
-the contributor works. [Git configuration](https://git-scm.com/docs/git-config)
+On Git 2.46 or newer, inspect `git config get --show-origin --show-scope --all KEY`.
+For a single-valued key, the last value wins. Apply a requested per-clone
+preference with `git config set --local KEY VALUE` and repeat the unscoped
+read to catch overrides. On older clients use
+`git config --show-origin --show-scope --get-all KEY` and `git config --local KEY VALUE`.
+
+Linked worktrees share `--local` settings. For a change confined to one
+worktree, verify that `extensions.worktreeConfig` is enabled before using
+`--worktree`. Otherwise Git treats it like `--local`. Enabling the extension
+can require migrating existing settings such as `core.worktree`.
+[Git configuration](https://git-scm.com/docs/git-config) ·
+[Worktree configuration](https://git-scm.com/docs/git-worktree#_configuration_file)
 
 | Setting | When it fits | Effect |
 | --- | --- | --- |

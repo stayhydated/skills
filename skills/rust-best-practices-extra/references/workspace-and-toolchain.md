@@ -32,15 +32,25 @@ See [inheriting workspace dependencies](https://doc.rust-lang.org/cargo/referenc
 
 Prefer sharing Cargo lint levels through `[workspace.lints.cargo]` alongside the
 `rust`, `rustdoc`, and `clippy` tables when the repository centralizes lints.
-Every member that should inherit them needs `[lints] workspace = true`; Cargo
-1.100 reports `cargo::missing_lints_inheritance` otherwise.
+Every member that should inherit them needs `workspace = true` in its `[lints]`
+table. Since Cargo 1.100, `cargo::missing_lints_inheritance` warns when a
+member omits that table entirely.
+
+Check inheritance before upgrading a workspace dependency or raising an MSRV.
+[`unused_workspace_dependencies`](https://doc.rust-lang.org/cargo/reference/lints.html#unused_workspace_dependencies)
+and [`unused_workspace_package_fields`](https://doc.rust-lang.org/cargo/reference/lints.html#unused_workspace_package_fields)
+flag root entries inherited by **no** member. Even with no warning, an
+individual package can still declare its own version. Inspect the affected
+members and preserve deliberate exceptions.
 
 Treat the warn-by-default `cargo::unused_dependencies` lint as manifest feedback.
 Put test-, example-, and benchmark-only dependencies in `[dev-dependencies]`,
 remove unused ones, and allow the lint only narrowly for a documented
 feature-pinning false positive. The lint checks only the dependency tables for
 the selected packages and targets, so a clean `cargo check -p <crate>` does not
-prove that other members or `[dev-dependencies]` are clean.
+prove that other members or `[dev-dependencies]` are clean. Even
+`--all-targets` skips development dependencies. See the
+[Cargo lint reference](https://doc.rust-lang.org/cargo/reference/lints.html#unused_dependencies).
 
 ## Warning Policy
 
@@ -69,7 +79,8 @@ cargo doc --workspace --all-features --no-deps --locked
 cargo publish --workspace --dry-run --locked
 ```
 
-For virtual workspaces with release-order tooling, use the repository's release
+Use the documentation example only when the features can coexist. For
+workspaces with release-order tooling, use the repository's release
 plan or package dry-run command instead of forcing a plain workspace publish. For
 intentionally unpublished workspaces, use the narrow package assembly check that
 matches the repository's packaging contract.
@@ -81,10 +92,20 @@ requirement.
 
 ## Workspace Profiles
 
-Profile tuning is workload-specific, not an idiomatic-Rust requirement. Preserve
-the repository's profiles unless tuning is in scope. For a runtime-heavy
-workspace targeting Rust 1.100, this is one candidate to measure against Cargo's
-defaults, not a universal build-speed or runtime improvement:
+Preserve existing profiles unless tuning is in scope. With Cargo 1.101, inspect
+[`build.profile`](https://doc.rust-lang.org/cargo/reference/config.html#buildprofile)
+and `install.profile` before assuming the default profile for a command.
+Pass `--profile` explicitly when the choice affects a benchmark or CI artifact.
+
+For distributed builds, consider
+[`trim-paths = "object"`](https://doc.rust-lang.org/cargo/reference/profiles.html#trim-paths)
+in `[profile.release]` to remap local paths in binaries. The `"all"` setting
+also remaps diagnostics, which can break editor links. Check symbolication
+and coverage before adopting either. Keep `*.trim-paths.json` debugger maps
+private because they contain original paths.
+
+Measure the following settings against Cargo's defaults before adopting them
+in a runtime-heavy workspace targeting Rust 1.101.
 
 ```toml
 [profile.dev]
@@ -110,10 +131,12 @@ explicit configuration and `CARGO_INCREMENTAL` before comparing build timings.
 See [Cargo profiles](https://doc.rust-lang.org/cargo/reference/profiles.html)
 and the [Rust 1.99 Cargo changes](https://doc.rust-lang.org/releases.html#1.99.0-Cargo).
 
-Use `debug = "limited"` instead of full debug info when stack traces and module
-context are enough. Optimize non-workspace dependencies in dev profiles for UI,
-graphics, parser, and async-heavy projects where dependency hot paths dominate
-runtime behavior.
+Use `debug = "limited"` when stack traces and module context are enough.
+Prefer per-package overrides when only a few dependencies dominate runtime.
+For one hot or size-sensitive function, Rust 1.101 offers
+[`#[optimize(speed)]`, `#[optimize(size)]`, and `#[optimize(none)]`](https://blog.rust-lang.org/2026/12/24/Rust-1.101.0/#per-function-configurable-optimizations).
+These compiler hints also affect nested closures. Measure in an optimized
+profile because they currently have no effect at `opt-level = 0`.
 
 ThinLTO and fewer codegen units can improve optimized output at the cost of build
 time; measure the trade-off instead of promising a universal speedup. Verify

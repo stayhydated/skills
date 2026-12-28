@@ -1,6 +1,6 @@
 ---
 name: configure-git-github
-description: Audit, recommend, or configure Git and GitHub repository settings for pull request merges, default branch protection and rulesets, required CI checks, .gitattributes, Git LFS tracking and migration, ignore rules, and clone-local Git defaults.
+description: Audit, recommend, or configure Git and GitHub settings for pull request merges, merge queues, branch protection and rulesets, required CI checks, .gitattributes, .gitignore, Git LFS tracking and migration, and clone or worktree preferences.
 ---
 
 # Configure Git and GitHub
@@ -14,15 +14,15 @@ the requested changes at the layer that owns them.
   different policies. Inspect existing rules, recent PRs, and how releases reach
   their target branches. If repository settings are managed as code, edit that
   source of truth. Use the [GitHub settings guide](references/github.md) for
-  merge methods, rulesets, classic protection, and required checks.
+  merge methods, rulesets, classic protection, required checks, and merge queues.
 - **Committed Git policy.** Read existing attributes, ignores, editor settings,
   and representative tracked files. Choose rules that travel with every clone.
   Use the [Git configuration guide](references/git.md) for path-specific rules,
   binary exceptions, and adopting normalization in an existing repository.
   For large versioned assets, use the [Git LFS guide](references/git-lfs.md)
   to choose tracking patterns, convert existing files, and verify downloads.
-- **Clone or user preferences.** Inspect the effective setting and its origin.
-  A repository request can justify a clone-local change. Change user-wide
+- **Client preferences.** Inspect the effective setting and its origin.
+  Check whether linked worktrees share the setting. Change user-wide
   settings only when the request covers the user's other repositories. See the
   [client settings table](references/git.md#client-settings).
 

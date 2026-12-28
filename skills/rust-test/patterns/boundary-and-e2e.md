@@ -22,7 +22,7 @@ Use integration or end-to-end tests when the contract depends on multiple compon
 
 For binary integration tests, first consider Cargo's built-in binary path support before adding CLI helper crates.
 
-- Integration tests can use `CARGO_BIN_EXE_<name>` to locate the compiled binary for a package binary target.
+- Read the [binary path at compile time](https://doc.rust-lang.org/cargo/reference/environment-variables.html#environment-variables-cargo-sets-for-crates) with `env!("CARGO_BIN_EXE_my-cli")`. Keep the binary target's exact name, including hyphens, and enable its required features.
 - For small CLI e2e tests, `std::process::Command` plus assertions over exit status, stdout, stderr, and filesystem effects may be enough.
 - Add crates such as `assert_cmd`, `predicates`, snapshot helpers, or local command harnesses only when the repository already uses them, the user asks to standardize on them, or the addition is clearly labeled as **Recommended**.
 - Set child-specific environment and working directories with `Command::env` and `Command::current_dir` rather than mutating process-global state. Use per-test temporary resources and ensure child processes are waited on and cleaned up.

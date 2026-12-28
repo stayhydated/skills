@@ -39,21 +39,29 @@ use bon::Builder;
 
 #[derive(Builder, Debug, PartialEq, Eq)]
 struct PipelineSpec {
+    #[builder(into)]
     name: String,
     workers: usize,
     labels: Option<Vec<String>>,
 }
 
 let spec = PipelineSpec::builder()
-    .name("ingest".to_owned())
+    .name("ingest")
     .workers(4)
     .build();
 
+assert_eq!(spec.name, "ingest");
 assert_eq!(spec.labels, None);
 ```
 
 Required fields must be provided before `build()` is available. Optional fields
-such as `Option<T>` can be omitted.
+such as `Option<T>` can be omitted. Use `#[builder(into)]` where accepting
+both borrowed and owned inputs helps callers. Pass a string literal directly
+to that setter so the compiler can infer the source type.
+
+[Bon 3.11](https://bon-rs.com/changelog) also supports deriving `Builder` on
+unit structs. This helps generators that emit the same API for empty and
+populated configurations. Construct ordinary unit structs directly.
 
 ## Function Builders
 
@@ -137,7 +145,7 @@ mark only the relevant member overwritable.
 
 ```toml
 [dependencies]
-bon = { version = "3.10", features = ["experimental-overwritable"] }
+bon = { version = "3.11", features = ["experimental-overwritable"] }
 ```
 
 ```rust

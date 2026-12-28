@@ -21,8 +21,8 @@ Before recommending matrix validation, inspect the relevant subset of:
 - For mutually exclusive features, use documented combinations rather than forcing `--all-features`.
 - Prefer targeted feature combinations over exhaustive powersets when features are numerous or expensive.
 - Include doctests or examples separately when public docs or examples are feature-gated.
-- `assert_matches!` is available on the Rust 1.100 baseline, but do not introduce it or another current API when an explicitly declared lower-MSRV lane cannot compile it.
-- Consult the [baseline API contracts](rust-1-100-testing-baseline.md) only when
+- `assert_matches!` is available on the Rust 1.101 baseline, but do not introduce it or another current API when an explicitly declared lower-MSRV lane cannot compile it.
+- Consult the [baseline API contracts](rust-1-101-testing-baseline.md) only when
   the affected feature or target exposes those APIs.
 
 ## Target and MSRV validation discipline
@@ -30,20 +30,19 @@ Before recommending matrix validation, inspect the relevant subset of:
 - Use `cargo check --target <target>` when the target is compile-only in the current environment.
 - Use `cargo test --target <target>`, including `--doc`, only when the target can execute locally or in a working configured runner. Follow [doctest validation](doctests-and-examples.md#validation) when only snippet compilation can be checked.
 - For `no_std`, WASM, or embedded contracts, prefer the repository's documented check recipe over invented commands.
-- For WASM contracts on the Rust 1.100 baseline, treat linker and ABI failures as target-validation evidence; do not assume a host test run proves the WASM boundary.
+- For WASM contracts on the Rust 1.101 baseline, treat linker and ABI failures as target-validation evidence; do not assume a host test run proves the WASM boundary.
 - For MSRV, use the repository's documented toolchain or CI job. Do not claim MSRV validation unless the command actually ran under the minimum supported toolchain.
 - If `resolver.lockfile-path` is configured, identify the selected `Cargo.lock` for each toolchain lane and verify that every claimed toolchain lane supports the active configuration.
 - If `build.warnings = "deny"` is configured, report warning-policy failures separately from behavioral test failures and verify whether older toolchain lanes honor the setting.
 
-## Rust 1.100-specific matrix notes
+## Rust 1.101-specific matrix notes
 
-Use the [baseline pattern](rust-1-100-testing-baseline.md) when a test change
-depends on Rust 1.100. Keep matrix guidance narrow:
+Use the [baseline pattern](rust-1-101-testing-baseline.md) when a test change
+depends on Rust 1.101. Keep matrix guidance narrow:
 
-- Allocator-generic code needs coverage with `Global` and each allocator the
-  repository claims to support; never-type and `Infallible` changes need a lane
-  for every declared lower MSRV, because `!` in type position is not available
-  there.
+- Exercise allocator-generic code with `Global` and each supported allocator.
+  For MSRVs before 1.100, verify any use of `!` outside function return types
+  or APIs that depend on `Infallible` being an alias.
 - A configured minimum publish age can make lockfile-free or minimal-version
   lanes resolve differently from local runs; record it per lane.
 - `cargo::unused_dependencies` and `cargo::missing_lints_inheritance` are Cargo
@@ -60,9 +59,9 @@ depends on Rust 1.100. Keep matrix guidance narrow:
   `--no-default-features` run does not by itself prove dependency defaults are off.
 - Validate inherited overrides on lower-Cargo lanes separately; do not silently
   raise the repository's MSRV to match the skill baseline.
-- Record explicit profile selection and CI incremental settings when comparing
-  build behavior. The 1.99 `debug` profile currently inherits `dev`; ordinary
-  tests still use `test`.
+- Compare [effective profiles and path remapping](cargo-test-semantics.md#default-behavior-to-account-for)
+  across lanes. Older Cargo may ignore `build.profile` or reject `trim-paths`.
+  Record CI incremental settings when comparing build behavior.
 - Cargo `build.warnings` and `resolver.lockfile-path` can make otherwise identical
   commands use different failure policy or dependency state. These settings
   stabilized in Cargo 1.97.
@@ -84,7 +83,7 @@ depends on Rust 1.100. Keep matrix guidance narrow:
   expectations without changing runtime behavior; normalize or review them
   intentionally.
 
-See the [Rust 1.100 release notes](https://doc.rust-lang.org/releases.html#version-11000-2026-11-12)
+See the [Rust 1.101 release notes](https://doc.rust-lang.org/releases.html#version-11010-2026-12-24)
 and [workspace dependency inheritance](https://doc.rust-lang.org/cargo/reference/specifying-dependencies.html#inheriting-a-dependency-from-a-workspace).
 
 ## Focused matrix commands

@@ -185,6 +185,12 @@ Deduplicate equivalent rows only when the contract allows it, and reject
 conflicting rows before rendering. Resolve feature flags, `cfg` choices,
 namespace choices, facade-crate paths, and generated identifiers before emission.
 
+On [Rust 1.101](https://doc.rust-lang.org/releases.html#version-11010-2026-12-24),
+place `#[cfg]` on a complete removable item, statement, or other supported
+position. The compiler checks that removal leaves valid syntax even for a true
+predicate. On macro invocations, use literal `#[doc = "..."]` attributes or
+attach computed documentation to the emitted item.
+
 For source-derived Rust names, detect collisions using the identifier's semantic
 identity: remove an explicit raw-identifier prefix and account for Rust's
 [NFC normalization](https://doc.rust-lang.org/reference/identifiers.html#normalization).
@@ -518,9 +524,13 @@ Use the repository's existing generation command, such as an `xtask`, `just`,
 `make`, or package-specific codegen recipe. If no command is evidenced, state
 that the change was reviewed only and avoid inventing a validation workflow.
 
-For build-script-generated files included with `include!(concat!(env!("OUT_DIR"),
-"/..."))`, keep the checked-in source spec, generator logic, and `rerun-if-*`
-inputs aligned. Do not write checked-in files from a normal Cargo build.
+Read `OUT_DIR` in `build.rs` and include generated Rust at compile time with
+`include!(concat!(env!("OUT_DIR"), "/bindings.rs"))`. Keep the checked-in
+specification, generator logic, and `rerun-if-*` inputs aligned. Write build
+outputs under `OUT_DIR` and regenerate checked-in files separately. As of
+[Cargo 1.101](https://doc.rust-lang.org/cargo/CHANGELOG.html#cargo-1101-2026-12-24),
+`cargo run` no longer passes the build script's `OUT_DIR` to the executable.
+Embed static data at compile time or configure a runtime path explicitly.
 
 For proc macros, validate through the repository's macro test workflow. Prefer
 focused expansion tests plus compile-pass or compile-fail tests over manually

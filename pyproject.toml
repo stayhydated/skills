@@ -1,8 +1,8 @@
 [project]
 dependencies = [
-  "pydantic==2.14.1",
+  "pydantic==2.14.4",
   "ruamel-yaml==0.19.1",
-  "skills-ref @ git+https://github.com/agentskills/agentskills.git@38a2ff82958afee88dadf4831509e6f7e9d8ef4e#subdirectory=skills-ref",
+  "skills-ref @ git+https://github.com/agentskills/agentskills.git@83021e2be457a9b6679148719c1f6074f0ad975e#subdirectory=skills-ref",
 ]
 description = "Development tooling for the skills workspace"
 name = "skills-workspace"
@@ -13,4 +13,4 @@ version = "0.0.0"
 package = false
 
 [dependency-groups]
-dev = [ "ruff>=0.17.6", "ty>=1.0.0" ]
+dev = [ "ruff>=0.17.8", "ty>=1.5.0" ]

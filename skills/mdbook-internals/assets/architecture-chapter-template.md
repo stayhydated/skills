@@ -16,7 +16,7 @@
 
 [TODO: Describe the trigger, the principal path, and the meaning of successful completion.]
 
-[TODO: Explain acknowledgment, durability, ordering, trust, or asynchronous boundaries that a diagram cannot guarantee by itself.]
+[TODO: State what each acknowledgment guarantees, which effects are durable, and what can still fail or repeat.]
 
 ## Contracts and invariants
 

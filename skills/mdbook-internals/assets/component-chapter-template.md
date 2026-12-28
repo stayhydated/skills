@@ -38,7 +38,7 @@
 
 | Failure | Retry safe? | Cleanup or compensation | Signal |
 |---|---:|---|---|
-| [TODO: Failure class] | [TODO: Yes, no, or conditional] | [TODO: Behavior] | [TODO: Log, metric, error, or trace] |
+| [TODO: Failure class] | [TODO: Condition that makes retry safe or unsafe] | [TODO: Effects already committed and recovery action] | [TODO: Log, metric, error, or trace] |
 
 ## Configuration and operations
 

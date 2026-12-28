@@ -14,7 +14,7 @@
 
 ## Decision
 
-[TODO: State the chosen design in direct, normative language.]
+[TODO: State the choice and its rationale. Distinguish a proposal or accepted decision from the verified rollout status.]
 
 ## Options considered
 

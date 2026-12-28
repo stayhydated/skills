@@ -1,6 +1,6 @@
 ---
 name: mdbook-internals
-description: Creates, revises, and reviews en-US maintainer-facing mdBook documentation for architecture, components, control and data flows, invariants, failure modes, operations, extension points, contributor workflows, and design decisions. Applies when readers need verified implementation context to modify, debug, operate, or review a system. Excludes end-user task documentation, which belongs in mdbook-user-docs.
+description: Write, revise, or review en-US mdBook chapters for maintainers, including architecture, control and data flows, invariants, operations, failure recovery, and design decisions. Use mdbook-user-docs for end-user guides.
 ---
 
 # Internal mdBook documentation
@@ -37,8 +37,8 @@ outside that scope. A prior review is not standing permission to edit.
 ### 1. Locate the correct book and protect existing work
 
 - Find the `book.toml` for the requested documentation. If the repository contains multiple books, use the one that covers the relevant subsystem or audience; do not edit every book by default.
-- Use the repository's configured mdBook version when specified. Otherwise, use the latest stable mdBook, currently 0.5.4. Verify the CLI version with `mdbook --version` when running it directly. [mdBook releases](https://github.com/rust-lang/mdBook/releases/latest)
-- Read `[book].src` and resolve it relative to the book root. Use `<book-src>/SUMMARY.md`; do not assume the source directory is `src/`.
+- Match the mdBook, preprocessor, and renderer versions used by the repository wrapper or CI. If mdBook is unpinned, check the [latest stable release](https://github.com/rust-lang/mdBook/releases/latest) and verify plugin and theme compatibility before using it. Check the local CLI with `mdbook --version`.
+- Resolve `[book].src` relative to the book root, accounting for wrapper or environment overrides. It defaults to `src/`. Read `<book-src>/SUMMARY.md`.
 - Read the target chapter, adjacent chapters, relevant repository instructions, and only the architecture records, configuration, tests, schemas, and implementation needed for the requested topic.
 - Inspect the current working tree or diff when available. Preserve unrelated edits and avoid broad reformatting outside the requested scope.
 - Work only on en-US content. Leave translated locale trees and translation catalogs unchanged.
@@ -108,12 +108,13 @@ Omit incidental detail that a maintainer can discover faster with symbol search 
 ### 7. Use source, tables, diagrams, and mdBook features safely
 
 - Link to stable files, symbols, schemas, tests, or generated references when the renderer and hosting setup support those links.
-- Before using `{{#include ...}}`, read the [source-inclusion requirements](references/architecture-patterns.md#source-inclusion) for preprocessors, paths, and excerpt selection.
+- Before using `{{#include ...}}` or `{{#rustdoc_include ...}}`, read the [source-inclusion requirements](references/architecture-patterns.md#source-inclusion) for paths, visibility, and testing.
+- Where the configured outputs support [native Markdown extensions](https://rust-lang.github.io/mdBook/format/markdown.html#extensions), consider definition lists for domain terms and warning admonitions for hazards such as irreversible migrations.
 - Inspect `book.toml`, build wrappers, dependency files, and CI before using Mermaid or other version-sensitive syntax. Do not add a renderer or preprocessor dependency unless the project already supports it or the user requested the configuration change.
 - Use tables for compact contracts and comparisons. Keep one comparison dimension per table and move nuanced rationale to prose.
 - Use diagrams as models, not decoration. Keep one abstraction level and one engineering question per diagram; label material boundaries and follow the diagram with its invariants or implications.
 - Preserve `SUMMARY.md`, use relative `.md` chapter links when practical, keep heading levels valid, and avoid raw HTML unless required and verified.
-- When adding, moving, or renaming a chapter, update navigation and affected inbound links intentionally. Avoid URL-changing renames unless required.
+- Update navigation and affected links when adding, moving, or renaming chapters. Keep published URLs stable. When rewording a heading, preserve existing fragments with a supported explicit ID such as `## Retry safety { #retries }` for `#retries`.
 
 Read [references/architecture-patterns.md](references/architecture-patterns.md) when selecting an architecture pattern, table, diagram, or structural split.
 
@@ -133,10 +134,10 @@ not run. In Review mode, inspect the original checkout for accidental changes.
    If the override cannot be honored, validate in a safely isolated copy or
    report static review. In Review mode, report missing chapters and build only
    in a safely isolated copy as required above.
-3. Build with the repository wrapper or `mdbook build <book-root>`.
+3. Build with the repository wrapper or `mdbook build <book-root>`. If the configured output directory contains work to preserve, direct the build to a fresh, absolute temporary path with `--dest-dir`. Review still requires an isolated copy.
 4. Run repository Markdown, link, spelling, style, schema, and documentation checks.
-5. Run `mdbook test <book-root>` for testable Rust snippets and project-native tests for other languages or schemas.
-6. Confirm navigation, links, includes, tables, and configured diagrams render correctly at normal content width.
+5. Run [`mdbook test <book-root>`](https://rust-lang.github.io/mdBook/cli/test.html) for testable Rust snippets. Use `--chapter <relative-path>` for a focused check and report its scope. Use project-native tests for other languages or schemas.
+6. Confirm navigation, fragment links, includes, tables, and diagrams in the rendered output. Check warnings for skipped optional preprocessors and verify the affected content even if the build succeeded.
 7. Review for mixed abstraction levels, stale line references, accidental promises, undocumented failure paths, and unresolved placeholders.
 8. Inspect the final diff for unrelated edits or files created as a build side effect.
 

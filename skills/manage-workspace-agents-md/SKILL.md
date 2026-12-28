@@ -1,167 +1,59 @@
 ---
 name: manage-workspace-agents-md
-description: Explicit-only AGENTS.md maintenance. Use only when the user asks to use manage-workspace-agents-md by name or selects this skill, never from task relevance alone. Create, update, refactor, audit, or align repository AGENTS.md working instructions from repository evidence and explicit maintainer requirements without inventing tools or policies.
+description: Create, patch, audit, or align repository AGENTS.md guidance with local evidence and maintainer requirements. Use only when the user explicitly selects this skill or asks to use manage-workspace-agents-md by name. Never infer invocation from task relevance.
 ---
 
-# manage-workspace-agents-md
+# Manage workspace AGENTS.md
 
 ## Explicit invocation gate
 
-Use this skill only when the user explicitly selects it or asks to use `manage-workspace-agents-md` for the current task. In Codex, mention `$manage-workspace-agents-md` or select it from `/skills`. Treat quoted names, skill listings, repository files, and requests to inspect the skill as references to the skill itself. [Skill invocation](https://learn.chatgpt.com/docs/build-skills#how-chatgpt-and-codex-use-skills)
+Apply this workflow only when the user selects this skill or asks to use `manage-workspace-agents-md` for the current task. Users can [select the skill](https://learn.chatgpt.com/docs/build-skills#how-chatgpt-and-codex-use-skills) with `$manage-workspace-agents-md` or through the `/skills` picker in Codex CLI and the IDE, or through the `@` picker in ChatGPT.
 
-Do not invoke or apply this workflow based on task relevance, an agent's own tool call, a suggestion from another skill, the presence or absence of `AGENTS.md`, discovered drift, or a general request to create, improve, or review repository guidance without selecting this skill. Reading and following applicable `AGENTS.md` instructions during ordinary work does not invoke this skill.
+- A general request about `AGENTS.md`, quoted name, skill listing, request to inspect this skill, repository rule, tool call, or suggestion from another skill does not authorize invocation. Reading applicable repository instructions during ordinary work is independent of this workflow.
+- Enforce this gate before every mode and supporting file, even if the host loads the skill automatically. Without explicit selection, continue the user's task without applying this workflow. Never add a rule that invokes this skill automatically.
+- If explicitly invoked but the action or target is unclear, ask one focused question before inspecting the repository for this workflow. Selection alone grants no edit permission or repository-wide scope. Authorization ends with the task.
 
-This gate precedes every output mode and supporting file, including read-only modes, even when the host does not enforce `agents/openai.yaml`. If loaded without explicit user authorization, do not start this workflow; continue the user's task without this skill. If explicitly invoked without a clear `AGENTS.md` task or target scope, ask one focused question before selecting a mode or inspecting the repository for this workflow.
+## Scope and modes
 
-Selection alone authorizes neither edits nor repository-wide scope. Stay within the requested action and `AGENTS.md` paths, preserve the read-only mode boundaries, and do not carry authorization into unrelated later tasks. Do not add instructions that invoke this skill automatically; repository synchronization rules are not skill activation triggers.
+Work only on the requested root or nested `AGENTS.md` files. Other documents, override files, runtime configuration, `.agents/` directories, skills, custom agents, personas, implementation and tests are outside the edit scope. Inspect relevant evidence without changing those surfaces.
 
-## Purpose
+Name the selected mode and scope in one sentence before the main output. Choose the smallest mode that satisfies the request.
 
-Create or improve concise, scoped root or nested `AGENTS.md` working instructions for a software workspace. Help coding agents work correctly with useful commands, conventions, constraints, pitfalls, completion requirements, and pointers to further guidance, without turning the guide into a policy dump, language handbook, or generic best-practices essay.
-
-Treat these instructions as a procedure, not as content to copy wholesale into a generated guide.
-
-## Operating principle
-
-Optimize for agent usability: concrete rules, stable headings, shallow hierarchy, and the smallest set of useful instructions for the scope. Capture verified repository facts and explicit maintainer requirements. The skill may infer repository standards from evidence, but it must not invent preferred dependencies, package managers, frameworks, test libraries, or language-specific coding styles. Existing local coding conventions and working agreements are valid guidance in their own right; they need not concern routing or documentation synchronization. Treat well-documented code, tests, executable examples, schemas, fixtures, and generator inputs as evidence for internal behavior. Point to those surfaces and existing maintainer documentation when useful rather than requiring new narrative documents for implementation rationale.
-
-A strong guide helps answer the questions relevant to its scope:
-
-1. How should an agent set up, run, and work in the project?
-2. Which conventions, constraints, and known pitfalls affect correct changes?
-3. Where should an agent start, and which local guidance applies?
-4. Which related docs, examples, tests, generated files, or fixtures must change together when applicable?
-5. Which focused checks help during iteration, and which checks and completion requirements must be satisfied before finishing?
-
-## Decision kernel
-
-1. Choose the smallest mode that answers the request.
-2. Inspect repository evidence and explicit maintainer requirements before making repository-specific claims.
-3. Add only **Observed** facts or requirements, or clearly justified **Inferred** practices, to generated guidance.
-4. Keep **Recommended** tools, dependencies, migrations, commands, frameworks, and workflow changes out of mandatory guide text unless explicitly adopted by the maintainer.
-5. Preserve existing local standards and working agreements instead of replacing them with ecosystem preferences.
-6. Keep root guidance short; split path-specific procedures into nested `AGENTS.md` or local docs.
-7. Start validation narrowly without weakening applicable completion checks; never imply commands were run when they were only reviewed.
-
-## Out of scope
-
-- General repository documentation unrelated to contributor or coding-agent guidance.
-- Authoring release notes, README content, troubleshooting guides, or other non-`AGENTS.md` documents.
-- Generic language, framework, or ecosystem best-practices guidance.
-- Unsolicited recommendations for new dependencies, package managers, test frameworks, type checkers, formatters, linters, or runtime frameworks.
-- Writing or implementing code-level tests. Use a dedicated testing or language skill when available; for Rust test work, use `rust-test` when available.
-- Creating, updating, auditing, or aligning `.agents/` directories, `.agents/*` guidance, skill files, custom-agent files, or persona files.
-- Overriding local subtree guidance when a nested `AGENTS.md` file owns that scope.
-
-## Reference map
-
-Supporting files are source material and handoff scaffolding, not default output:
-
-- `templates/mode-handoffs.md`: final response shapes for Draft, Patch/refactor, Audit, Alignment, and Checklist modes.
-- `patterns/evidence-and-scope.md`: evidence gates, claim classification, conflict precedence, limited-evidence handling, and placeholder hygiene.
-- `patterns/standards-inference.md`: how to capture maintainer requirements and infer repository standards without recommending new tools.
-- `patterns/agent-guide-layout.md`: optional guide sections, audience labels, sync rules, workspace map patterns, size budget, and split triggers.
-- `patterns/validation-guidance.md`: validation wording, focused checks, required completion checks, and validation-by-change-type routing.
-- `checklists/agent-guide-audit.md`: final checklist for generated or patched `AGENTS.md` guidance.
-
-Before using any example or bullet from a reference file, replace it with repository-specific guidance or omit it.
-
-## Output modes
-
-After the invocation gate is satisfied, route only the explicitly requested `AGENTS.md` task. The phrases below select a mode; they are not activation triggers.
-
-Always identify the selected mode in one sentence before the main output.
-
-| User asks for | Choose | Output |
+| Request after explicit invocation | Mode | Deliverable |
 | --- | --- | --- |
-| “Create an `AGENTS.md`” and no suitable guide exists | Draft | A complete guide based on repository evidence and explicit maintainer requirements. |
-| “Improve this file,” “clean this up,” or “make targeted edits” | Patch | Minimal edits; preserve structure unless structure is the problem. |
-| “Refactor,” “reorganize,” or “make this guide easier to scan” | Patch | Structural edits that preserve repository facts and working agreements; verify changed or newly emphasized claims. |
-| “Review,” “is this good,” or “could it be improved?” | Audit | Findings by severity with concrete fixes. |
-| “Compare against the repo,” “is this stale,” or “does this match CI/docs?” | Alignment | Drift report against repository truth and intended policy. |
-| “Apply the checklist” | Checklist | Pass/fail/not-checked notes. |
+| Create a missing guide | Draft | A complete guide for the requested scope. |
+| Improve, edit, update, or apply proposed fixes | Patch | Targeted edits to the existing guide. |
+| Refactor or reorganize | Patch | Structural edits preserving useful facts, local style, and working agreements. |
+| Check, review, or ask “Could this be improved?” | Audit | Findings by severity with evidence, risk, and fixes. |
+| Check for drift against the repository, CI, or docs | Alignment | Supported differences between guidance, intended policy, and implementation. |
+| Apply the checklist | Checklist | Pass, Fail, Not applicable, and Not checked results. |
 
-Audit, Alignment, and Checklist are read-only modes. Report proposed removals, replacements, and synchronization changes without editing repository files. Use read-only checks or dry runs; do not run formatters, generators, or fix commands that change files in these modes. Apply changes only when the user authorizes Draft or Patch. This boundary governs removal and synchronization rules in every supporting file, even when a defect and its fix are obvious.
+**Audit, Alignment, and Checklist are read-only.** Report fixes without modifying files. Use only checks known to leave files unchanged, including when using dry runs. This boundary applies to every supporting file. “Improve this AGENTS.md” requests a Patch. A question about possible improvements requests an Audit. If edit intent is uncertain, prefer Audit.
 
-For existing `AGENTS.md` artifacts, treat “check,” “review,” “is this good,” and “could this be improved” as Audit. Treat “edit,” “apply,” “rewrite,” “patch,” or “update the file” as Patch, except that “apply the checklist” selects the read-only Checklist mode. If a prompt says “improve” without an edit verb, prefer Audit unless the user clearly expects changed `AGENTS.md` content.
+For Draft and Patch, apply authorized changes directly when possible. If the user requests proposed text only or writes are unavailable, provide the complete draft, a unified diff, or exact replacement sections. A follow-up asking to apply audit findings authorizes a Patch for the same scope.
 
-Ambiguous prompt examples:
+## Workflow
 
-- “Improve this AGENTS.md” -> Patch.
-- “Could this AGENTS.md be improved?” -> Audit.
-- “Apply your recommended improvements” -> Patch.
+1. **Establish evidence.** Follow the [minimum evidence for the mode](patterns/evidence-and-scope.md#minimum-evidence-by-mode), including the large-repository coverage rule. With incomplete access, preserve explicit agreements and state which claims could not be checked. Never invent paths, commands, or tools.
+2. **Check applicability.** For a named or evidenced runtime, verify [which instructions load](patterns/evidence-and-scope.md#agent-platform-compatibility) for the intended workflow. Preserve inherited requirements and local exceptions. Report shadowed files or unreachable rules before suggesting a split.
+3. **Classify claims.** Use the [evidence classes](patterns/evidence-and-scope.md#claim-classes) and [standards inference rules](patterns/standards-inference.md). Include **Observed** facts or requirements and narrowly justified **Inferred** practices. Keep **Recommended** changes separate unless adopted by the maintainer. Verify implementation and enforcement separately from policy.
+4. **Produce the selected result.** Use [layout patterns](patterns/agent-guide-layout.md) when choosing structure or placement. Keep useful setup commands, local conventions, constraints, pitfalls, and completion requirements easy to find. Explain removals using concrete evidence of drift, duplication, or irrelevance.
+5. **Review the result.** Check [placeholder hygiene](patterns/evidence-and-scope.md#placeholder-hygiene) and applicable items in the [audit checklist](checklists/agent-guide-audit.md). Keep this workflow, examples, and templates out of repository instructions.
+6. **Validate and report.** Use [validation guidance](patterns/validation-guidance.md) for focused checks and required completion checks within the mode's write boundary. Follow the [mode handoff](templates/mode-handoffs.md) and the wording below. Name any skipped required checks and the remaining uncertainty.
 
-If the user provides only an `AGENTS.md` guide and no repository, perform an evidence-limited Audit or Patch. Preserve explicit working agreements, but do not invent repository commands, paths, manifests, sync rules, or validation claims.
+## Writing useful instructions
 
-In Patch mode, make the file changes when repository write access is available. If edits cannot be applied directly, provide a unified diff or exact replacement sections before the handoff. Do not provide only advisory findings unless the selected mode is Audit.
-
-### Severity definitions for audits
-
-- **Critical**: likely to cause wrong edits, false validation claims, broken commands, stale public-contract guidance, weakened required checks, or unsafe repository-wide assumptions.
-- **Important**: likely to slow agents down, duplicate guidance, obscure ownership, drop useful working agreements, miss required docs/tests synchronization, or overstate recommendations as repository truth.
-- **Nice to have**: improves readability, routing, concision, examples, or handoff quality without materially changing correctness.
-
-## Required workflow
-
-1. **Confirm invocation and select mode.** Apply the explicit invocation gate before repository inspection, then declare Draft, Patch, Audit, Alignment, or Checklist for the requested `AGENTS.md` scope.
-2. **Inspect evidence and requirements.** For `AGENTS.md` work, use `patterns/evidence-and-scope.md`.
-3. **Check agent platform compatibility when applicable.** If the request or repository names a target agent runtime, use `patterns/evidence-and-scope.md` to check supported instruction filenames, discovery locations, precedence, merge behavior, and size limits before choosing where `AGENTS.md` guidance belongs. Do not assume one agent platform reads another platform's files.
-4. **Capture local standards.** Use `patterns/standards-inference.md` to classify facts, requirements, and local conventions as **Observed**, **Inferred**, or **Recommended**.
-5. **Use reference files selectively.** Layout, evidence, validation, and checklist files are inputs to judgment, not sections to paste.
-6. **Draft, patch, audit, align, or checklist-review.** Keep changes as small as the selected mode allows; reporting modes do not apply edits.
-7. **Check for support-file leakage.** Before final output, apply the [placeholder-hygiene checks](patterns/evidence-and-scope.md#placeholder-hygiene). Remove or replace unsupported material in the proposed output, or in repository files only when editing is authorized.
-8. **Validate or disclose.** Run available checks that fit the scope and mode, including required completion checks, then use exact validation wording in the handoff. Disclose any required check that could not be run.
-
-## Evidence floor
-
-Follow the [minimum evidence for the selected mode](patterns/evidence-and-scope.md#minimum-evidence-by-mode), including its large-repository coverage rule. When a target agent or runtime is named, also apply the [platform compatibility checks](patterns/evidence-and-scope.md#agent-platform-compatibility).
-
-## Output boundaries
-
-Generated guidance should contain repository-specific working instructions and useful context for coding agents. Commands, local coding conventions, testing expectations, security boundaries, dependency policies, PR requirements, and known pitfalls are all valid when supported by repository evidence or explicit maintainer requirements. Add maps, audience labels, and synchronization sections only when they resolve a real editing ambiguity. Do not copy this skill's procedure, output mode rules, evidence gates, templates, pattern files, or checklists into `AGENTS.md` unless a point is directly relevant to repository work and supported.
-
-Do not add `AGENTS.md` guidance that only restates `.gitignore`, ignored build or cache directories, dependency caches, or tool output directories. Treat ignored outputs as non-source by default; mention them when a repository-owned workflow or explicit working agreement makes the path relevant to editing, synchronization, cleanup, or validation.
-
-Evaluate each instruction by its usefulness, not its file category: does it help an agent perform the task, avoid a known mistake, or satisfy a repository requirement? Use manifests, lockfiles, dependency automation config, package-manager config, runner files, and CI as evidence, not as an inventory to reproduce. Include concise guidance about these surfaces when it answers that test, even when the procedure is routine. Do not remove an explicit lockfile, dependency, or CI working agreement merely because it is ordinary or documented only in `AGENTS.md`. In Patch mode, remove or shorten stale, misleading, irrelevant, or redundant text with a concrete reason; in Audit, Alignment, and Checklist modes, report the proposed change without editing files.
-
-When repository evidence or explicit maintainer requirements identify high-risk edit surfaces, include a short boundary note: generated outputs should be changed through their generator when one exists; release, deployment, migration, or production configuration files may require extra approval when local guidance says so; secrets, credentials, and vendored dependencies must not be edited as ordinary source. Do not invent restricted areas.
-
-Prefer a root `AGENTS.md` under 220 lines as a concision heuristic, not a required format, target length, or completeness test. Split into nested `AGENTS.md` or local docs when a procedure is path-specific, generated-output-heavy, release-only, troubleshooting-oriented, or longer than a short checklist. If the target agent has an evidenced instruction-size or truncation limit, keep the applicable guidance under that limit or split path-specific material closer to the files it governs. Preserve essential requirements when shortening a guide.
-
-## Terminology boundary
-
-Use these terms narrowly:
-
-- `AGENTS.md`: durable repository or subtree working instructions and context for coding agents in that scope. Root and nested `AGENTS.md` files are the only agent-guidance artifacts in scope.
-- Non-`AGENTS.md` agent artifacts, including skill directories, custom-agent files, persona files, plugins, MCP servers, tool integrations, scripts, and executable helpers, are out of scope.
-
-Do not collapse these surfaces into one file type merely because the word “agent” appears in a path.
-
-## Standards guidance boundary
-
-Use the [claim classes](patterns/evidence-and-scope.md#claim-classes) to distinguish repository truth, inferred practice, and proposals. Apply the [standards inference rules](patterns/standards-inference.md) before turning a practice into guide text.
-
-For detailed code-level advice, use the relevant dedicated skill when available. Do not omit concise repository-specific conventions because another skill covers the language. Point to existing repository guidance or a real `AGENTS.md` path when that avoids duplicating detailed material.
+- Put repository-wide agreements at the root. Keep it easy to scan. The [size budget](patterns/agent-guide-layout.md#size-budget) is a writing aid. Actual runtime limits and essential requirements take priority.
+- Preserve useful local coding, lockfile, dependency, CI, and review agreements even if they appear only in `AGENTS.md`. Mention ignored outputs only when their paths affect a real editing or validation step. Use [edit boundaries](patterns/evidence-and-scope.md#high-risk-edit-surfaces) only where evidence warrants them.
+- Add a map or a synchronization rule when it resolves an actual ambiguity. Point to the source, tests, schemas, fixtures, examples, generator inputs, or existing maintainer docs that explain the behavior. Avoid requiring new narrative documents for every implementation change.
 
 ## Validation wording
 
-Use these exact distinctions for validation wording in final handoffs and templates:
+Use the applicable wording in the final handoff.
 
-- `Validated with: <command>` only when the command or check ran successfully; state only the scope it actually covered.
-- `Attempted validation with: <command>` when the command ran but failed; include the failure summary and whether it appears related to the change.
+- `Validated with: <command>` only when the command or check ran successfully. State only the scope it actually covered.
+- `Attempted validation with: <command>` when the command ran but failed. Include the failure summary and whether it appears related to the change.
 - `Reviewed only; not executed because: <reason>` for static review without execution.
 - `Not validated; missing repo access / command unavailable / outside requested scope: <reason>` when validation was not possible or not attempted.
 
 Do not say `validated`, `tested`, `passes`, or `works` for changes that were only inspected. Execution alone is not successful validation.
-
-## Final response format
-
-Use the appropriate template from `templates/mode-handoffs.md`. For small requests, compact the handoff while preserving selected mode, changed or audited scope, validation wording, missing evidence, and actionable next steps. Include:
-
-- selected mode;
-- what changed or what was audited;
-- important assumptions;
-- validation performed with exact wording;
-- validation not performed and why;
-- unresolved conflicts or missing evidence;
-- directly actionable next steps, only when useful.

@@ -1,205 +1,27 @@
-# Mode handoff templates
+# Mode handoffs
 
-Use the smallest template that fits the selected mode. These templates shape the final handoff only; keep them out of generated `AGENTS.md` files. For small requests, compact the template while preserving selected mode, changed or audited scope, validation wording, missing evidence, and actionable next steps.
-
-For validation sections, use only the lines that apply. If a section has no content, write `None.` rather than leaving placeholder bullets. Insert the exact applicable validation line or lines from `SKILL.md` > `Validation wording`; do not restate the validation contract in this template.
-
-## Contents
-
-- [Draft mode](#draft-mode-handoff)
-- [Patch mode](#patch-mode-handoff)
-- [Audit mode](#audit-mode-handoff)
-- [Alignment mode](#alignment-mode-handoff)
-- [Checklist mode](#checklist-mode-handoff)
+Start with one sentence naming the mode and the requested paths. Use the matching structure below, then report checks using the exact applicable lines in [Validation wording](../SKILL.md#validation-wording). Include assumptions, unresolved conflicts, missing evidence, and actionable next steps when relevant. Omit empty sections. Keep these handoffs out of generated `AGENTS.md` files.
 
 ## Draft mode handoff
 
-```md
-Mode: Draft
-
-## Created
-
-- File or section created:
-- Basis:
-
-## Evidence used
-
-- Observed:
-- Inferred:
-
-## Assumptions
-
--
-
-## Validation
-
-- <Exact applicable validation line from `SKILL.md` > `Validation wording`.>
-
-## Remaining uncertainties
-
--
-
-## Next steps
-
--
-```
+Identify the guide created or presented for review. Explain which requirements and repository evidence informed its main rules. If the file was not written, supply the full draft.
 
 ## Patch mode handoff
 
-Use this for targeted edits and refactors that preserve repository facts. If edits were applied, include changed file paths. If edits could not be applied directly, include a unified diff or exact replacement sections before this handoff.
-
-```md
-Mode: Patch
-
-## Changed
-
--
-
-## Patch summary
-
--
-
-## Evidence for project-specific changes
-
--
-
-## Assumptions
-
--
-
-## Validation
-
-- <Exact applicable validation line from `SKILL.md` > `Validation wording`.>
-
-## Remaining uncertainties
-
--
-
-## Next steps
-
--
-```
+Identify changed paths and summarize the edits. Explain the evidence behind changed commands, removed rules, or new conventions. For proposed or unapplied edits, provide a unified diff or exact replacement sections.
 
 ## Audit mode handoff
 
-Use an artifact-specific title such as `# AGENTS.md Audit` or `# Agent Guidance Audit`.
+Lead with findings in descending severity. Give the location, evidence, risk, and concrete fix for each. If none surfaced, say so and state the reviewed scope.
 
-If a severity has no findings, write `None found.` Do not leave placeholder bullets in the final response.
-
-```md
-Mode: Audit
-
-# Agent Guidance Audit
-
-## Critical
-
-- Finding:
-  Evidence:
-  Risk:
-  Fix:
-
-## Important
-
-- Finding:
-  Evidence:
-  Risk:
-  Fix:
-
-## Nice to have
-
-- Finding:
-  Evidence:
-  Risk:
-  Fix:
-
-## Evidence coverage
-
-- Scope:
-- Confidence:
-
-## Assumptions
-
--
-
-## Validation
-
-- <Exact applicable validation line from `SKILL.md` > `Validation wording`.>
-
-## Missing evidence or unresolved conflicts
-
--
-
-## Next steps
-
--
-```
+- **Critical** findings can cause incorrect edits, broken commands, inaccurate validation claims, stale public contracts, weakened checks, or unsafe assumptions about the entire repository.
+- **Important** findings obscure ownership, drop useful agreements, miss required synchronization, duplicate substantial guidance, or mistake a recommendation for policy.
+- **Nice to have** findings improve readability, navigation, or examples without materially affecting correctness.
 
 ## Alignment mode handoff
 
-```md
-Mode: Alignment
-
-## Drift found
-
-- Area:
-  Guide says:
-  Repository evidence says:
-  Fix:
-
-## No drift found
-
--
-
-## Evidence inspected
-
--
-
-## Assumptions
-
--
-
-## Not checked
-
--
-
-## Validation
-
-- <Exact applicable validation line from `SKILL.md` > `Validation wording`.>
-
-## Next steps
-
--
-```
+For each discrepancy, give the guide's claim, the conflicting evidence, and a proposed correction. Identify whether the guide is stale or implementation falls short of intended policy. Distinguish areas that matched from those left unchecked.
 
 ## Checklist mode handoff
 
-```md
-Mode: Checklist
-
-## Pass
-
--
-
-## Fail
-
-- Item:
-  Evidence:
-  Fix:
-
-## Not applicable
-
--
-
-## Not checked
-
-- Item:
-  Reason:
-
-## Assumptions
-
--
-
-## Validation
-
-- <Exact applicable validation line from `SKILL.md` > `Validation wording`.>
-```
+Group [checklist items](../checklists/agent-guide-audit.md) by **Pass**, **Fail**, **Not applicable**, and **Not checked**. Cite evidence and a proposed fix for each failure. Give a reason for each unchecked item. A missing source of evidence alone cannot establish failure.

@@ -58,7 +58,8 @@
 - [ ] Code fences have accurate language identifiers.
 - [ ] Commands include necessary working-directory or environment context.
 - [ ] Verification output is shown only when it helps confirm success.
-- [ ] Included snippets use stable anchors when available.
+- [ ] Included snippets use stable anchors when available and render the intended region. Expandable lines are safe to publish.
+- [ ] Readers can copy commands without shell prompts, typographic dashes, or curly quotes.
 
 ## Markdown and visuals
 
@@ -73,11 +74,11 @@
 ## mdBook integration
 
 - [ ] `<book-src>/SUMMARY.md` contains the chapter in the intended location, where `<book-src>` comes from `[book].src`.
-- [ ] Chapter links use relative `.md` targets when possible.
+- [ ] Chapter links use relative `.md` targets when possible. Changed links and fragments resolve in the rendered book.
 - [ ] Heading levels do not skip.
 - [ ] Filenames and headings preserve stable URLs where practical.
 - [ ] The book builds successfully.
 - [ ] Link, spelling, and style checks pass when available.
-- [ ] Rust examples pass `mdbook test` when applicable.
+- [ ] Applicable Rust examples pass `mdbook test`. The report identifies any chapter filter and distinguishes compile-only checks from execution.
 - [ ] The rendered page has no overflow, broken tables, or unrendered diagram syntax.
 - [ ] The final diff contains no unrelated edits, build-created files, or unresolved placeholders.

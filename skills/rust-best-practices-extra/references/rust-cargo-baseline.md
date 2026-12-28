@@ -1,13 +1,15 @@
 # Rust and Cargo Baseline Additions
 
 Use these implementation and tooling details when the repository targets Rust
-1.100. Respect a lower declared MSRV and target-specific availability. Consult the
-[Rust release notes](https://doc.rust-lang.org/releases.html#version-11000-2026-11-12)
-for stabilization dates; carried-forward APIs are not all new in 1.100.
+1.101. Respect a lower declared MSRV and target-specific availability. Check the
+[Rust release notes](https://doc.rust-lang.org/releases.html#version-11010-2026-12-24)
+for stabilization dates before using an API on an older toolchain.
 
 ## Contents
 
-- [Rust 1.100 release delta](#rust-1100-release-delta)
+- [Rust 1.101 collection and parsing APIs](#rust-1101-collection-and-parsing-apis)
+- [Exclusive field access with SyncView](#exclusive-field-access-with-syncview)
+- [Rust 1.101 migration checks](#rust-1101-migration-checks)
 - [Optional affix trimming](#trim-optional-affixes-without-an-option)
 - [Scoped cleanup guards](#scoped-cleanup-with-dropguard)
 - [Never type and `Infallible`](#never-type-and-infallible)
@@ -25,23 +27,89 @@ for stabilization dates; carried-forward APIs are not all new in 1.100.
 - [Environment iterators](#process-and-environment-iterators)
 - [Non-null ownership](#non-null-ownership-and-raw-layouts)
 - [Compiler and tooling changes](#compiler-and-tooling-changes)
+- [Tooling compatibility](#tooling-compatibility)
 
-## Rust 1.100 Release Delta
+## Rust 1.101 Collection and Parsing APIs
 
-Rust 1.100 stabilizes the never type `!`, the `Allocator` trait with
-allocator-aware `Box` and `Vec` constructors, `core::mem::DropGuard`,
-`trim_prefix`/`trim_suffix` on `str`, slices, and `Path` (`Path` gains only
-`trim_prefix`), `Box::map`, `Rc::map`,
-`Arc::map`, `Box::take`, `Vec::from_fn`, `bool::toggle`, `impl Default for Once`,
-and `UnsafeCell::replace`/`as_ref_unchecked`/`as_mut_unchecked`. Cargo gains a
-lint system with `cargo::unused_dependencies` and minimum-publish-age
-dependency cooldowns.
+Use slice `split_once` or `rsplit_once` to separate a record at its first or
+last matching element without copying or requiring UTF-8. A missing separator
+returns `None`. Check empty fields separately when the format disallows them.
 
-Adopt these APIs where they make the changed code clearer or safer. Do not sweep
-unrelated code or raise a declared lower MSRV solely for a stylistic cleanup.
-Sections after [Cargo lints](#cargo-lints-and-dependency-cooldowns) carry forward
-guidance for APIs stabilized from Rust 1.97 through 1.99; their stabilization
-dates are unchanged.
+```rust
+fn parse_field(record: &[u8]) -> Option<(&[u8], &[u8])> {
+    let (name, value) = record.split_once(|&byte| byte == b'=')?;
+    (!name.is_empty()).then_some((name, value))
+}
+
+assert_eq!(parse_field(b"id=a=b"), Some((&b"id"[..], &b"a=b"[..])));
+assert_eq!(parse_field(b"id="), Some((&b"id"[..], &b""[..])));
+assert_eq!(parse_field(b"=value"), None);
+assert_eq!(parse_field(b"id"), None);
+```
+
+- Use `String::into_chars` when the iterator must own the text and outlive the
+  producing scope. Use `str::chars` while the input can stay borrowed.
+- Use `Vec::try_remove` when a missing index is expected. It preserves order,
+  so removing the first element still shifts the tail. Use `VecDeque::pop_front`
+  for a queue.
+- `Vec::into_boxed_slice` now guarantees in-place conversion when length equals
+  capacity. Allow for reallocation when the vector has spare capacity.
+- Use `TryFrom` to validate a borrowed slice of integers as a slice of
+  `NonZero` values without copying or writing an unsafe cast.
+
+```rust
+use core::num::NonZeroU32;
+
+let ids: &[u32] = &[42, 7];
+let valid = <&[NonZeroU32]>::try_from(ids).expect("both IDs are nonzero");
+assert_eq!(valid[1].get(), 7);
+assert!(<&[NonZeroU32]>::try_from(&[42_u32, 0][..]).is_err());
+```
+
+## Exclusive Field Access with `SyncView`
+
+On Rust 1.101, consider [`SyncView<T>`](https://doc.rust-lang.org/std/sync/struct.SyncView.html)
+when a shared type contains a non-`Sync` field that only its exclusive owner
+needs to access. For example, readers can inspect a job's name while only
+the scheduler holding `&mut Job` can invoke its callback.
+
+```rust
+use std::sync::SyncView;
+
+struct Job {
+    name: String,
+    run: SyncView<Box<dyn FnMut() + Send>>,
+}
+
+impl Job {
+    fn execute(&mut self) {
+        (self.run.as_mut())();
+    }
+}
+
+fn require_sync<T: Sync>() {}
+require_sync::<Job>();
+```
+
+The wrapper restricts shared access without locking. It preserves the inner
+type's `Send` requirement for moving ownership across threads. Use a mutex or
+another synchronization primitive if multiple callers must mutate the same
+value through a shared reference.
+
+## Rust 1.101 Migration Checks
+
+- Bind a `DropGuard` to a named local such as `_cleanup` for the intended
+  scope. The `let_underscore_drop_guard` lint catches discarded guards such as
+  `let _ = DropGuard::new(...);` that run cleanup immediately.
+- Check generated `cfg` and `doc` attributes against the
+  [code generation guidance](code-generation-templates.md#build-a-typed-view-model-or-semantic-model).
+  Keep `OUT_DIR` use in build scripts and compile-time expressions.
+- At FFI boundaries, review signatures that interchange zero-sized arrays or
+  `repr(C)` types. Equal size alone does not establish ABI compatibility.
+  Safe functions with non-Rust ABIs now implement the `Fn` traits directly,
+  so a forwarding closure solely to satisfy an `Fn` bound may be redundant.
+- Review [Cargo profile selection and path trimming](workspace-and-toolchain.md#workspace-profiles)
+  when builds or diagnostics differ between machines.
 
 ## Trim Optional Affixes Without an `Option`
 
@@ -203,11 +271,12 @@ selected target uses. Fix the manifest rather than allowing the lint broadly:
   `[dev-dependencies]`. That table is not checked.
 - Remove a dependency that nothing uses, along with any feature that only enabled
   it.
-- A direct dependency that only pins or enables features on a transitive
-  dependency can be a false positive. Move it to a
-  `[target."cfg(false)".dependencies]` table, as the
-  [lint documentation](https://doc.rust-lang.org/cargo/reference/lints.html#unused_dependencies)
-  recommends, or allow the lint narrowly with a comment that names the reason.
+- For a transitive version pin alone, consider
+  `[target."cfg(false)".dependencies]` as described in the
+  [lint documentation](https://doc.rust-lang.org/cargo/reference/lints.html#unused_dependencies).
+  Keep a dependency needed for feature activation on an active edge. Check the
+  result with `cargo tree -e features` for the relevant package and target,
+  and document a narrow lint exception if needed.
 
 `cargo::missing_lints_inheritance` warns when `[workspace.lints]` exists but a
 member has no `[lints]` table. Add `[lints] workspace = true` to members that

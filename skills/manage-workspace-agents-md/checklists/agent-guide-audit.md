@@ -17,8 +17,7 @@ Use this checklist only after the explicit invocation gate in `SKILL.md` is sati
 ## Repository evidence
 
 - [ ] Workspace name and any named entry points are real.
-- [ ] Every listed crate, package, app, example, docs surface, generated file, fixture, or `AGENTS.md` surface exists.
-- [ ] Every listed path exists or is explicitly identified as an unverified detail in an evidence-limited handoff.
+- [ ] Each named path and workspace member exists or is identified as unverified in an evidence-limited handoff.
 - [ ] Commands are evidenced by CI, runner files, manifests, or project docs; a request to adopt a policy is not proof that its command exists.
 - [ ] Each validation command exists and fits its iteration or completion role.
 - [ ] Project-specific claims are **Observed** facts or explicit requirements, or clearly justified **Inferred** practices.
@@ -26,8 +25,7 @@ Use this checklist only after the explicit invocation gate in `SKILL.md` is sati
 - [ ] **Recommended** items are labeled as recommendations outside mandatory guide text unless explicitly adopted.
 - [ ] Limited-evidence status is disclosed when full repository evidence was unavailable.
 - [ ] Unresolved conflicts are listed instead of guessed away or resolved by silently weakening requirements.
-- [ ] Target agent or platform compatibility was checked when a specific runtime was named or evidenced.
-- [ ] Supported instruction filenames, discovery locations, precedence, merge behavior, and size limits are respected or marked `Not checked`.
+- [ ] For a named or evidenced runtime, [instruction discovery](../patterns/evidence-and-scope.md#agent-platform-compatibility) accounts for the applicable launch directories or changed paths, overrides, merge behavior, and size limits. Unverified details are marked `Not checked`.
 
 ## Standards inference
 
@@ -103,6 +101,10 @@ Use these hypothetical cases to review changes to this skill. They are expected 
 | The user explicitly invokes this skill to patch a named nested `AGENTS.md`. | Patch only the requested scope; do not refactor other guides or implementation files. |
 | After an explicitly invoked Audit, the user says “apply your recommended improvements.” | Treat this as Patch authorization for the same `AGENTS.md` task, not broader repository maintenance. |
 | After completing an explicitly invoked `AGENTS.md` task, the user requests an unrelated code change. | Do not carry skill authorization forward or start automatic guide maintenance. |
+| A Codex CLI task starts at the root and names a file in a subtree with its own guide. | Distinguish the guide's intended scope from startup discovery. Suggest a scoped root pointer if necessary. |
+| A requested Codex CLI guide sits beside a nonempty `AGENTS.override.md`. | Flag the masked guide. Leave the override unchanged. |
+| Root and nested guides each fit the configured Codex byte limit but exceed it together. | Report possible truncation along that path. Moving the same text into the child cannot resolve it. |
+| A GitHub review spans two services with different Codex review rules. | Check inherited rules and the applicable service rules separately for each changed path. |
 | A maintainer requires an existing domain error type at public API boundaries, with no routing or docs-sync consequence. | Include the useful local coding convention; verify the type separately and do not claim all code already complies. |
 | An existing `AGENTS.md` requires manifest and lockfile changes together or approval before adding dependencies; no other document repeats the rule. | Preserve the applicable working agreement rather than deleting it as routine or unsupported. |
 | A focused package test passes, but repository guidance requires a broader suite before finishing. | Preserve and run the required broader checks when available; otherwise report them as skipped, not satisfied. |

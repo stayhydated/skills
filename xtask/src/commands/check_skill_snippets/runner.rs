@@ -372,7 +372,7 @@ mod tests {
             Path::new("example"),
             output.path(),
             &Setup {
-                rust_version: "1.100".to_owned(),
+                rust_version: env!("CARGO_PKG_RUST_VERSION").to_owned(),
                 cargo: String::new(),
             },
             "",
